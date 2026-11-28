@@ -671,3 +671,195 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   .job .when { align-self: flex-start; }
   .job .bullets { font-size: 17px; padding-left: 20px; }
 }
+
+/* =====================================================================
+   Top bar. Desktop keeps the floating menu pill. A tablet fades what scrolls under it.
+   A phone gets a slim bar: MAV / current section on the left; search, menu and
+   light/dark on the right; a thin line under the bar that fills as you scroll.
+   ===================================================================== */
+.nav-crumb, .crumb-progress { display: none; }
+.top-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 8px; }
+.top-actions .toggle { grid-column: auto; justify-self: auto; }
+.top-actions .toggle .ico { width: 22px; height: 22px; }
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .topbar::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: calc(-1 * max(20px, env(safe-area-inset-left, 0px)));
+    right: calc(-1 * max(20px, env(safe-area-inset-right, 0px)));
+    top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: -34px;
+    background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 66%, transparent 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .mo-progress { display: none; }
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0; padding-block: 6px; }
+  .topbar::before { content: none; }
+  .topbar::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: calc(-1 * max(20px, env(safe-area-inset-left, 0px)));
+    right: calc(-1 * max(20px, env(safe-area-inset-right, 0px)));
+    top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: 0;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+  }
+  .crumb-progress {
+    display: block; position: absolute; pointer-events: none;
+    left: calc(-1 * max(20px, env(safe-area-inset-left, 0px)));
+    right: calc(-1 * max(20px, env(safe-area-inset-right, 0px)));
+    bottom: -1px; height: 2px; background: var(--fg);
+    transform: scaleX(0); transform-origin: 0 50%;
+  }
+
+  /* MAV / About */
+  .nav-crumb {
+    grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px;
+    font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+  }
+  .crumb-home { font-family: var(--font-display); font-weight: 700; letter-spacing: .02em; padding-block: 10px; }
+  .crumb-sep { color: var(--muted); font-weight: 400; }
+  .crumb-view { display: inline-grid; overflow: hidden; height: 1.5em; min-width: 0; }
+  .crumb-cur { grid-area: 1 / 1; line-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb-cur.from-below { animation: crumb-in-up .22s var(--ease) backwards; }
+  .crumb-cur.from-above { animation: crumb-in-down .22s var(--ease) backwards; }
+  .crumb-cur.to-above { animation: crumb-out-up .22s var(--ease) forwards; }
+  .crumb-cur.to-below { animation: crumb-out-down .22s var(--ease) forwards; }
+
+  /* search, menu, light/dark: plain round buttons in the bar */
+  .top-actions { grid-column: 2; grid-row: 1; gap: 2px; }
+  .top-actions .toggle {
+    width: 44px; height: 44px; background: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .top-actions .toggle:active { background: var(--pill-bg); transform: scale(.92); }
+  /* sections are reached through the search (it lists every section first) */
+  .nav { display: none; }
+}
+@keyframes crumb-in-up { from { transform: translateY(100%); opacity: 0; } }
+@keyframes crumb-in-down { from { transform: translateY(-100%); opacity: 0; } }
+@keyframes crumb-out-up { to { transform: translateY(-100%); opacity: 0; } }
+@keyframes crumb-out-down { to { transform: translateY(100%); opacity: 0; } }
+
+/* =====================================================================
+   Search
+   ===================================================================== */
+.searchbox {
+  width: min(600px, calc(100vw - 24px)); max-width: none; padding: 0; border: 0; border-radius: 26px; overflow: hidden;
+  margin: min(14vh, 120px) auto auto; background: var(--panel); color: var(--fg);
+  box-shadow: var(--pill-shadow), var(--shadow-lg); transform-origin: top center;
+}
+.searchbox[open] { animation: pop .22s var(--ease); }
+.s-head { display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 22px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.s-head > .ico { width: 20px; height: 20px; }
+.s-input {
+  flex: 1; min-width: 0; min-height: 56px; border: 0; outline: 0; background: transparent; color: var(--fg);
+  font: 500 17px/1.3 var(--font-ui); letter-spacing: -.01em; -webkit-appearance: none; appearance: none;
+}
+.s-input::placeholder { color: var(--muted); }
+.s-input::-webkit-search-cancel-button { display: none; }
+.s-list { list-style: none; margin: 0; padding: 8px; max-height: min(60dvh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+.s-label { padding: 10px 14px 6px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.s-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 10px 14px; border-radius: 16px; cursor: pointer; }
+.s-item.on { background: var(--pill-bg); }
+.s-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.s-main strong { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-sub { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-kind { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: var(--pill-bg); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.s-empty { padding: 22px 14px; font-size: 15.5px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 640px) { .searchbox { margin-top: max(12px, env(safe-area-inset-top, 0px)); } }
+
+/* the thing a search result jumped to blinks once */
+.s-hit { animation: s-hit 1.9s ease-out; }
+@keyframes s-hit {
+  0%, 55% { outline: 3px solid var(--accent); outline-offset: 6px; }
+  100% { outline: 3px solid transparent; outline-offset: 6px; }
+}
+
+@media (max-width: 640px) {
+  /* fewer wide gaps in justified paragraphs */
+  .lead { font-size: 18px; line-height: 1.6; text-justify: inter-word; overflow-wrap: break-word; }
+  .id .intro { font-size: 19px; text-justify: inter-word; }
+  .job .bullets { font-size: 16px; line-height: 1.6; padding-left: 18px; }
+  .jobs .job { padding: var(--sp-5) 20px; }
+}
+
+/* =====================================================================
+   Work experience: one card per job. On a phone it opens and closes.
+   ===================================================================== */
+.jobs .job { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: var(--sp-5); align-items: start; }
+.job-toggle {
+  grid-column: 1; grid-row: 1; width: 100%; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: default;
+  display: flex; flex-direction: column; gap: 6px; -webkit-appearance: none; appearance: none;
+}
+.job-toggle:disabled { color: inherit; opacity: 1; }
+.job-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; border-radius: 12px; }
+.job-chev { display: none; }
+.job-more, .job-more-in { display: contents; }
+.job .when { grid-column: 2; grid-row: 1; }
+.job .bullets { grid-column: 1 / -1; grid-row: 2; }
+
+@media (max-width: 640px) {
+  .jobs .job { display: block; padding: var(--sp-5) 20px; }
+  .job-toggle { position: relative; min-height: 48px; justify-content: center; padding-right: 36px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .job-toggle:active { opacity: .8; }
+  .job-toggle .meta { display: none; }
+  .job.open .job-toggle .meta { display: block; }
+  .job-chev { display: block; position: absolute; right: 0; top: 50%; width: 24px; height: 24px; margin-top: -12px; color: var(--muted); transition: transform .25s var(--ease); }
+  .job-chev svg { display: block; width: 100%; height: 100%; }
+  .job.open .job-chev { transform: rotate(180deg); }
+  .job-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+  .job.open .job-more { grid-template-rows: 1fr; }
+  .job-more-in { display: block; min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .3s; }
+  .job.open .job-more-in { visibility: visible; transition: visibility 0s; }
+  .job .when { display: inline-block; margin-top: var(--sp-4); }
+  .job .bullets { margin-top: var(--sp-4); }
+}
+
+/* =====================================================================
+   Phone type scale: a little smaller, with easier line spacing
+   ===================================================================== */
+@media (max-width: 640px) {
+  .eyebrow { font-size: 12.5px; margin-bottom: 18px; }
+  .id h1 .first { font-size: clamp(44px, 13.4vw, 54px); }
+  .id h1 .rest { font-size: 22px; }
+  .id .creds { font-size: 14.5px; line-height: 1.65; }
+  .id .intro { font-size: 17px; line-height: 1.6; margin-top: 20px; }
+  .resume, .btn-solid { font-size: 15px; min-height: 48px; }
+  .c-label { font-size: 11.5px; }
+  .c-value { font-size: 15px; }
+  .contact { min-height: 62px; padding: 12px 18px; }
+
+  main h2 { font-size: 26px; }
+  main p { font-size: 15.5px; line-height: 1.7; }
+  .sec-body > .hint { font-size: 15px; line-height: 1.65; }
+  .sec-body h3 { font-size: 12.5px; }
+  .lead { font-size: 16.5px; line-height: 1.68; }
+  .rows strong, .row-open strong { font-size: 16.5px; }
+  .org { font-size: 15px; }
+  .meta { font-size: 14.5px; }
+  .when { font-size: 13px; }
+  .row-cta { font-size: 13px; }
+
+  .job .role { font-size: 20px; }
+  .job .org { font-size: 16px; }
+  .job .meta { font-size: 14.5px; }
+  .job .when { font-size: 13px; padding: 6px 12px; }
+  .job .bullets { font-size: 15px; line-height: 1.68; gap: var(--sp-3); }
+
+  .chips li { font-size: 14px; padding: 7px 14px; }
+  .tab { font-size: 14px; }
+  .tab .count { font-size: 12px; }
+  .sec-body .card-title { font-size: 21px; }
+  .card-sum { font-size: 15px; line-height: 1.62; }
+  .card-cta { font-size: 15px; }
+  .tag { font-size: 11px; }
+  .g-head h3 { font-size: 19px; }
+  .soc-text strong { font-size: 16px; }
+  .pd-title { font-size: 26px; }
+  .pd-sum { font-size: 16px; line-height: 1.7; }
+  .foot { font-size: 14px; }
+  .nav-crumb { font-size: 16px; }
+}

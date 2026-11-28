@@ -137,19 +137,38 @@
   /* ---------- work experience ---------- */
   function renderExperience() {
     var box = $('#experience-list');
-    (D.experience || []).forEach(function (j) {
-      box.appendChild(h('article', { class: 'job' }, [
-        h('div', { class: 'job-head' }, [
-          h('div', null, [
-            h('strong', { class: 'role', text: j.role }),
-            h('span', { class: 'org', text: j.company }),
-            has(j.place) ? h('span', { class: 'meta', text: j.place }) : null
-          ]),
-          h('span', { class: 'when', text: j.start + ' – ' + j.end })
-        ]),
-        h('ul', { class: 'bullets' }, (j.bullets || []).map(function (b) { return h('li', { text: b }); }))
-      ]));
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+    // on a phone each job is a small card (role and company); tap it to see the place, dates and what you did
+    function sync() {
+      var phone = !!(mq && mq.matches);
+      $$('.job-toggle', box).forEach(function (b) {
+        b.disabled = !phone;
+        b.setAttribute('aria-expanded', phone ? String(b.parentNode.classList.contains('open')) : 'true');
+      });
+    }
+    (D.experience || []).forEach(function (j, i) {
+      var chev = h('span', { class: 'job-chev', 'aria-hidden': 'true' });
+      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+      var toggle = h('button', { type: 'button', class: 'job-toggle', 'aria-expanded': 'false', 'aria-controls': 'job-more-' + i }, [
+        h('strong', { class: 'role', text: j.role }),
+        h('span', { class: 'org', text: j.company }),
+        has(j.place) ? h('span', { class: 'meta', text: j.place }) : null,
+        chev
+      ]);
+      var art = h('article', { class: 'job' }, [
+        toggle,
+        h('div', { class: 'job-more', id: 'job-more-' + i }, [
+          h('div', { class: 'job-more-in' }, [
+            h('span', { class: 'when', text: j.start + ' \u2013 ' + j.end }),
+            h('ul', { class: 'bullets' }, (j.bullets || []).map(function (b) { return h('li', { text: b }); }))
+          ])
+        ])
+      ]);
+      toggle.addEventListener('click', function () { art.classList.toggle('open'); sync(); });
+      box.appendChild(art);
     });
+    sync();
+    if (mq) { if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync); }
   }
 
   /* ---------- image viewer (lightbox) ---------- */
@@ -858,8 +877,221 @@
     });
   }
 
+  /* ---------- top bar: breadcrumb, search, menu, progress ---------- */
+  ICONS.search = svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>');
+  ICONS.menu = svg('<path d="M4 7h16M4 12h16M4 17h16"/>');
+
+  function buildTopbar() {
+    var topbar = $('.topbar'), nav = $('.nav'), theme = $('#theme');
+    if (!topbar || !nav) return null;
+    
+    // "Mav / About": the part of the page you are in, rolling up or down as you scroll
+    var homeLink = $('.nav a[href="#top"]');
+    var short = homeLink ? homeLink.textContent.trim().slice(0, 3).toUpperCase() : 'Mav';
+    var view = h('span', { class: 'crumb-view' }, [ h('span', { class: 'crumb-cur', text: 'Home' }) ]);
+    var crumb = h('div', { class: 'nav-crumb' }, [
+      h('a', { class: 'crumb-home', href: '#top', text: short || 'Mav', 'aria-label': 'Back to the top' }),
+      h('span', { class: 'crumb-sep', 'aria-hidden': 'true', text: '/' }),
+      view
+    ]);
+    var curName = 'Home', curIdx = 0;
+    function setCurrent(name, idx) {
+      if (name === curName) return;
+      var dir = idx >= curIdx ? 1 : -1;
+      curName = name; curIdx = idx;
+      var olds = $$('.crumb-cur', view);
+      while (olds.length > 1) olds.shift().remove();
+      var old = olds[0];
+      var nu = h('span', { class: 'crumb-cur ' + (dir > 0 ? 'from-below' : 'from-above'), text: name });
+      if (old) old.className = 'crumb-cur ' + (dir > 0 ? 'to-above' : 'to-below');
+      view.appendChild(nu);
+      setTimeout(function () { if (old && old.parentNode) old.remove(); }, 260);
+    }
+
+    // search, menu and light/dark button sit together on the right
+    var searchBtn = h('button', { type: 'button', class: 'toggle top-search', 'aria-label': 'Search the portfolio', 'aria-haspopup': 'dialog' }, [ icon('search') ]);
+    var actions = h('div', { class: 'top-actions' }, [ searchBtn ]);
+    if (theme) actions.appendChild(theme);
+    var progress = h('span', { class: 'crumb-progress', 'aria-hidden': 'true' });
+    topbar.insertBefore(crumb, nav);
+    topbar.appendChild(actions);
+    topbar.appendChild(progress);
+
+    // thin line under the bar fills as you scroll down the page
+    var queued = false;
+    function paint() {
+      queued = false;
+      var max = root.scrollHeight - window.innerHeight;
+      progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, window.pageYOffset / max)) : 0) + ')';
+    }
+    window.addEventListener('scroll', function () {
+      if (!queued) { queued = true; window.requestAnimationFrame(paint); }
+    }, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+
+    return { setCurrent: setCurrent, close: function () {}, searchBtn: searchBtn };
+  }
+
+  /* ---------- search: jump to a project, job, achievement, skill or section ---------- */
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('s-hit');
+    void el.offsetWidth;
+    el.classList.add('s-hit');
+    setTimeout(function () { el.classList.remove('s-hit'); }, 2000);
+  }
+  function goSection(id) {
+    var a = $('.nav a[href="#' + (id === 'hero' ? 'top' : id) + '"]');
+    if (a) { a.click(); return; }
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function goTo(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { flash(el); }, 450);
+  }
+
+  function initSearch(openBtn) {
+    var index = [], shown = [], rows = [], on = -1;
+    var dlg = h('dialog', { id: 'search-dialog', class: 'searchbox', 'aria-label': 'Search the portfolio' });
+    var input = h('input', {
+      class: 's-input', type: 'text', enterkeyhint: 'search', placeholder: 'Search projects, work, skills', autocomplete: 'off', autocapitalize: 'off',
+      spellcheck: 'false', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 's-list', 'aria-autocomplete': 'list', 'aria-label': 'Search'
+    });
+    var closeBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close search' }, [ icon('close') ]);
+    var list = h('ul', { class: 's-list', id: 's-list', role: 'listbox', 'aria-label': 'Results' });
+    dlg.appendChild(h('div', { class: 's-head' }, [ icon('search'), input, closeBtn ]));
+    dlg.appendChild(list);
+    document.body.appendChild(dlg);
+
+    function build() {
+      var out = [];
+      [
+        ['hero', 'Home', 'Top of the page'], ['about', 'About', 'Summary, work experience and education'],
+        ['skills', 'Skills', 'Tools and languages'], ['achievements', 'Achievements', 'Awards, certificates and training'],
+        ['projects', 'Projects', 'Selected work'], ['gallery', 'Gallery', 'Graphic design and photography'],
+        ['socials', 'Socials', 'Contact and links']
+      ].forEach(function (s) {
+        out.push({ kind: 'Section', title: s[1], sub: s[2], keys: '', act: function () { goSection(s[0]); } });
+      });
+      (D.projects || []).forEach(function (p) {
+        out.push({
+          kind: 'Project', title: p.title, sub: [catLabel(p.category), p.year].filter(has).join(', '),
+          keys: [p.tag, p.summary, (p.stack || []).join(' ')].join(' '),
+          act: function () { location.hash = 'project-' + p.id; }
+        });
+      });
+      (D.experience || []).forEach(function (j, i) {
+        out.push({
+          kind: 'Work', title: j.role, sub: j.company, keys: [j.place, (j.bullets || []).join(' ')].join(' '),
+          act: function () {
+            goSection('about');
+            var art = $$('#experience-list .job')[i], tb = art && $('.job-toggle', art);
+            if (tb && !tb.disabled && !art.classList.contains('open')) tb.click();
+            setTimeout(function () { goTo(art); }, 700);
+          }
+        });
+      });
+      [['Achievement', D.achievements, '#achievement-list'], ['Training', D.training, '#training-list']].forEach(function (g) {
+        (g[1] || []).filter(function (c) { return !c.hidden; }).forEach(function (c) {
+          out.push({
+            kind: g[0], title: c.title, sub: [c.meta, c.year].filter(has).join(', '), keys: c.story || '',
+            act: function () {
+              if (certHasDetail(c)) { requestCertOpen(c.id, null); return; }
+              var row = $$(g[2] + ' li').filter(function (li) { return li.textContent.indexOf(c.title) > -1; })[0];
+              goSection('achievements');
+              setTimeout(function () { goTo(row); }, 700);
+            }
+          });
+        });
+      });
+      (D.skills || []).forEach(function (g) {
+        (g.items || []).forEach(function (s) {
+          out.push({
+            kind: 'Skill', title: s, sub: g.group, keys: '',
+            act: function () {
+              var grp = $$('#skills-list .group').filter(function (x) { var t = $('h3', x); return t && t.textContent === g.group; })[0];
+              goSection('skills');
+              setTimeout(function () { goTo(grp); }, 700);
+            }
+          });
+        });
+      });
+      return out;
+    }
+
+    function setOn(i, scroll) {
+      if (on > -1 && rows[on]) { rows[on].classList.remove('on'); rows[on].setAttribute('aria-selected', 'false'); }
+      on = i;
+      if (i > -1 && rows[i]) {
+        rows[i].classList.add('on');
+        rows[i].setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', rows[i].id);
+        if (scroll) rows[i].scrollIntoView({ block: 'nearest' });
+      } else input.removeAttribute('aria-activedescendant');
+    }
+    function pick(it) {
+      dlg.close();
+      setTimeout(it.act, 90);
+    }
+    function render() {
+      var raw = input.value.trim(), q = raw.toLowerCase();
+      list.textContent = '';
+      rows = [];
+      on = -1;
+      if (!q) {
+        shown = index.filter(function (x) { return x.kind === 'Section'; });
+        list.appendChild(h('li', { class: 's-label', role: 'presentation', text: 'Jump to' }));
+      } else {
+        var tokens = q.split(/\s+/);
+        shown = index.map(function (it, n) {
+          var title = it.title.toLowerCase(), hay = title + ' ' + it.sub.toLowerCase() + ' ' + it.keys.toLowerCase();
+          for (var t = 0; t < tokens.length; t++) if (hay.indexOf(tokens[t]) < 0) return null;
+          var score = (title.indexOf(q) === 0 ? 4 : title.indexOf(q) > -1 ? 3 : 0) + (it.sub.toLowerCase().indexOf(q) > -1 ? 1 : 0);
+          return { it: it, score: score, n: n };
+        }).filter(Boolean).sort(function (a, b) { return b.score - a.score || a.n - b.n; }).slice(0, 10).map(function (x) { return x.it; });
+      }
+      shown.forEach(function (it, i) {
+        var li = h('li', { class: 's-item', role: 'option', id: 's-opt-' + i, 'aria-selected': 'false' }, [
+          h('span', { class: 's-main' }, [ h('strong', { text: it.title }), has(it.sub) ? h('span', { class: 's-sub', text: it.sub }) : null ]),
+          h('span', { class: 's-kind', text: it.kind })
+        ]);
+        li.addEventListener('click', function () { pick(it); });
+        li.addEventListener('pointermove', function () { if (on !== i) setOn(i, false); });
+        list.appendChild(li);
+        rows.push(li);
+      });
+      if (!shown.length) list.appendChild(h('li', { class: 's-empty', role: 'presentation', text: 'Nothing matches “' + raw + '”. Try a project name, a skill or a section.' }));
+      setOn(shown.length ? 0 : -1, false);
+    }
+    function open() {
+      if (dlg.open || $('dialog[open]')) return;
+      index = build();
+      input.value = '';
+      render();
+      dlg.showModal();
+      input.focus();
+    }
+
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (rows.length) setOn((on + 1) % rows.length, true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (rows.length) setOn((on - 1 + rows.length) % rows.length, true); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (shown[on]) pick(shown[on]); }
+    });
+    closeBtn.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    if (openBtn) openBtn.addEventListener('click', open);
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); open(); }
+    });
+  }
+
   /* ---------- nav: a bubble that follows the section you are reading ---------- */
-  function initScrollSpy() {
+  function chipOrName(a, id) { return id === 'hero' ? 'Home' : a.textContent.replace(/\s+/g, ' ').trim(); }
+  function initScrollSpy(ui) {
     var nav = $('.nav');
     if (!nav) return;
     var links = {};
@@ -869,6 +1101,7 @@
 
     var bubble = h('span', { class: 'nav-bubble', 'aria-hidden': 'true' });
     nav.insertBefore(bubble, nav.firstChild);
+
     var current = null;
     var lockUntil = 0;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -879,6 +1112,7 @@
       if (!a) return;
       Object.keys(links).forEach(function (k) { if (links[k]) links[k].removeAttribute('aria-current'); });
       a.setAttribute('aria-current', 'true');
+      if (ui) ui.setCurrent(chipOrName(a, id), ids.indexOf(id));
       var chip = a.classList.contains('chip');
       bubble.style.opacity = chip ? '0' : '1';
       if (instant) bubble.style.transition = 'none';
@@ -922,6 +1156,7 @@
       if (!a) return;
       var id = a.getAttribute('href').slice(1);
       if (id === 'top') id = 'hero';
+      if (ui) ui.close();
       current = id; place(id);
       lockUntil = performance.now() + 900;
       setTimeout(function () { update(); }, 950);
@@ -941,6 +1176,8 @@
   renderGalleryTabs();
   renderGalleryGrid();
   renderSocials();
-  initScrollSpy();
+  var topUI = buildTopbar();
+  initSearch(topUI && topUI.searchBtn);
+  initScrollSpy(topUI);
   syncFromHash();
 })();
