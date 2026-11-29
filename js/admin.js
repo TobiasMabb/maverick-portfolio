@@ -1688,6 +1688,7 @@
     eyebrow: 'Portfolio · Puerto Princesa, Palawan',
     creds: ['Bachelor of Science in Information Technology', 'Google UX Design Professional'],
     intro: 'I build practical technology solutions using Python, across web development, IoT systems and research.',
+    status: 'Open to internship opportunities',
     about: 'Fourth-year BSIT student who builds practical technology solutions using Python, with a background spanning full-stack web development, IoT systems, and academic research. Looking for a web development or systems design internship where I can contribute to meaningful projects, sharpen my technical skills, and gain hands-on industry experience that bridges the classroom and the real world.',
     title: 'Maverick Portfolio',
     description: 'Portfolio of Maverick Miguel A. Torres, BSIT student at Palawan State University: web, IoT and GIS projects, certificates and experience.'
@@ -1725,6 +1726,7 @@
     var eyebrow = inp(cur.eyebrow, { maxlength: 90, placeholder: 'Portfolio · City, Province' });
     var creds = area(cur.creds.join('\n'), { rows: 3, placeholder: 'One line each, for example your degree' });
     var intro = area(cur.intro, { rows: 3, maxlength: 300 });
+    var status = inp(cur.status, { maxlength: 60, placeholder: 'Open to internship opportunities' });
     var about = area(cur.about, { rows: 8, maxlength: 1500 });
     var title = inp(cur.title, { maxlength: 70 });
     var desc = area(cur.description, { rows: 3, maxlength: 200 });
@@ -1734,6 +1736,7 @@
     var fEyebrow = field('Small label above your name', eyebrow);
     var fCreds = field('Credentials', creds, 'Write each line on its own row. They show in grey under your name.');
     var fIntro = field('Intro sentence', intro, 'One or two sentences, shown above the Resume button.');
+    var fStatus = field('Availability line', status, 'The small line with a dot, above the Resume button. Say what you are open to.');
     var fAbout = field('About paragraph', about, 'The paragraph at the top of the About section.');
     var fTitle = field('Browser tab title', title, 'The text on the browser tab and in search results.');
     var fDesc = field('Search description', desc, 'A short summary that search engines and link previews can show.');
@@ -1745,7 +1748,7 @@
       var value = {
         first: first.value.trim(), rest: rest.value.trim(), eyebrow: eyebrow.value.trim(),
         creds: creds.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean),
-        intro: intro.value.trim(), about: about.value.trim(), title: title.value.trim(), description: desc.value.trim()
+        intro: intro.value.trim(), status: status.value.trim(), about: about.value.trim(), title: title.value.trim(), description: desc.value.trim()
       };
       saveBtn.disabled = true; msg.textContent = 'Saving…';
       try { await saveInfo(value); toast('Site info saved'); await refresh(); }
@@ -1757,7 +1760,7 @@
       h('div', { class: 'group-h', style: 'margin:0', text: 'Your name' }),
       h('div', { class: 'row2' }, [fFirst, fRest]),
       h('div', { class: 'group-h', style: 'margin:6px 0 0', text: 'Under your name' }),
-      fEyebrow, fCreds, fIntro,
+      fEyebrow, fCreds, fIntro, fStatus,
       h('div', { class: 'group-h', style: 'margin:6px 0 0', text: 'About section' }),
       fAbout,
       h('div', { class: 'group-h', style: 'margin:6px 0 0', text: 'Browser tab and search' }),

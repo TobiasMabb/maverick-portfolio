@@ -87,7 +87,7 @@
     var hit = (settings || []).filter(function (r) { return r.id === 'siteinfo' && r.value && typeof r.value === 'object'; })[0];
     if (!hit) return null;
     var v = hit.value, out = {};
-    ['first', 'rest', 'eyebrow', 'intro', 'about', 'title', 'description'].forEach(function (k) {
+    ['first', 'rest', 'eyebrow', 'intro', 'status', 'about', 'title', 'description'].forEach(function (k) {
       if (typeof v[k] === 'string' && v[k].trim()) out[k] = v[k].trim();
     });
     if (Array.isArray(v.creds)) {
@@ -105,6 +105,7 @@
     set('.eyebrow', s.eyebrow);
     set('.id .intro', s.intro);
     set('#about .lead', s.about);
+    set('.status-text', s.status);
     set('.nav a[href="#top"]', s.first);
     if (s.creds) {
       var ul = document.querySelector('.id .creds');

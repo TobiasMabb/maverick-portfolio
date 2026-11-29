@@ -31,6 +31,7 @@ html.mo .id .eyebrow { animation: mo-rise .8s var(--mo-ease) 50ms backwards; }
 html.mo .id h1 .rest { animation: mo-rise .9s var(--mo-ease) 750ms backwards; }
 html.mo .id .creds { animation: mo-rise .9s var(--mo-ease) 900ms backwards; }
 html.mo .id .intro { animation: mo-rise .9s var(--mo-ease) 1000ms backwards; }
+html.mo .id .status { animation: mo-rise .9s var(--mo-ease) 1050ms backwards; }
 html.mo .id .actions { animation: mo-rise .9s var(--mo-ease) 1100ms backwards; }
 @keyframes mo-letter { from { opacity: 0; transform: translateY(.42em); filter: blur(8px); } }
 @keyframes mo-rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }

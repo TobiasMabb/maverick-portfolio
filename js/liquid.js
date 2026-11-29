@@ -106,7 +106,8 @@
   document.head.appendChild(style);
   document.body.insertBefore(canvas, document.body.firstChild);
 
-  var scale = window.innerWidth < 700 ? 0.4 : 0.55;
+  var small = window.innerWidth < 700;
+  var scale = small ? 0.34 : 0.55;
   var dark = isDark() ? 1 : 0;
   var darkTarget = dark;
   var mx = 0.5, my = 0.5, tmx = 0.5, tmy = 0.5;
@@ -135,7 +136,7 @@
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
     var dt = now - last;
-    if (dt < 32) return; // about 30 frames a second is plenty for slow liquid
+    if (dt < (small ? 40 : 32)) return; // 25 to 30 frames a second is plenty for slow liquid
     last = now;
     // if the device struggles, quietly lower the resolution
     slow = dt > 70 ? slow + 1 : Math.max(0, slow - 1);

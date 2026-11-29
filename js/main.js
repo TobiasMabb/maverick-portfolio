@@ -273,9 +273,7 @@
           extra > 0 ? h('span', { class: 'thumb-count', text: '+' + extra }) : null
         ]);
       } else {
-        thumb = h('div', { class: 'thumb is-pending', role: 'img', 'aria-label': 'Certificate image coming soon' }, [
-          icon('image'), h('span', { text: 'Coming soon' })
-        ]);
+        thumb = null; // no picture yet: show nothing instead of an empty box
       }
       var mainKids = [
         h('strong', { text: it.title }),
@@ -301,14 +299,31 @@
 
   /* ---------- skills ---------- */
   function chip(text) { return h('li', { text: text }); }
+  // the projects whose tech stack mentions a skill, so a skill can show where it was used
+  function projectsUsing(skill) {
+    var k = String(skill).toLowerCase();
+    if (k.length < 3) return [];
+    return (D.projects || []).filter(function (p) {
+      return (p.stack || []).some(function (t) { return String(t).toLowerCase().indexOf(k) > -1; });
+    });
+  }
+  function skillChip(name) {
+    var used = projectsUsing(name);
+    if (!used.length) return chip(name);
+    var label = 'Used in ' + plural(used.length, 'project', 'projects');
+    return h('li', { class: 'has-n', title: label + ': ' + used.map(function (p) { return p.title; }).join(', '), 'aria-label': name + '. ' + label }, [
+      name, h('span', { class: 'n', 'aria-hidden': 'true', text: String(used.length) })
+    ]);
+  }
   function renderSkills() {
     var box = $('#skills-list');
     (D.skills || []).forEach(function (g) {
       box.appendChild(h('div', { class: 'group' }, [
         h('h3', { text: g.group }),
-        h('ul', { class: 'chips' }, g.items.map(chip))
+        h('ul', { class: 'chips' }, g.items.map(skillChip))
       ]));
     });
+    if ((D.projects || []).length) box.appendChild(h('p', { class: 'skills-note', text: 'The small number on a skill is how many of my projects use it.' }));
   }
 
   /* ---------- projects: categories, cards ---------- */
@@ -342,8 +357,9 @@
       }, [ c.label, h('span', { class: 'count', text: String(countFor(c.id)) }) ]));
     });
   }
-  function tabKeys(container, list, getActive, prefix, onPick) {
+  function tabKeys(container, listOrFn, getActive, prefix, onPick) {
     container.addEventListener('keydown', function (e) {
+      var list = typeof listOrFn === 'function' ? listOrFn() : listOrFn;
       var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
       if (keys.indexOf(e.key) === -1) return;
       e.preventDefault();
@@ -359,11 +375,22 @@
     });
   }
 
+  // a category with nothing in it is not shown as a tab (the All tab is always there)
+  function visCats() { return cats.filter(function (c) { return c.id === 'all' || projectsIn(c.id).length > 0; }); }
   function renderTabs() {
-    buildTabs($('#project-tabs'), cats, activeCat, 'tab-', 'project-panel',
+    var vis = visCats();
+    if (vis.length < 3) { $('#project-tabs').hidden = true; return; }
+    $('#project-tabs').hidden = false;
+    buildTabs($('#project-tabs'), vis, activeCat, 'tab-', 'project-panel',
       function (id) { return projectsIn(id).length; }, setCategory);
   }
 
+  function coverOf(p) { var s = (p.screenshots || [])[0]; return s && has(s.src) ? s.src : ''; }
+  // when some projects have a cover picture, the others get a quiet monogram so the cards line up
+  function monogram(title) {
+    var w = String(title).split(/\s+/).filter(function (x) { return x.length > 2 && !/^(for|and|the|of)$/i.test(x); });
+    return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : String(title).slice(0, 2)).toUpperCase();
+  }
   function renderGrid() {
     var grid = $('#project-grid');
     grid.textContent = '';
@@ -376,10 +403,14 @@
       ]));
       return;
     }
+    var anyCover = (D.projects || []).some(function (x) { return coverOf(x); });
     list.forEach(function (p) {
       var more = p.stack.length > 4 ? [chip('+' + (p.stack.length - 4))] : [];
       grid.appendChild(h('li', null, [
-        h('article', { class: 'card' }, [
+        h('article', { class: 'card' + (coverOf(p) || anyCover ? ' has-cover' : '') }, [
+          coverOf(p) ? h('div', { class: 'card-cover' }, [
+            h('img', { src: coverOf(p), alt: '', loading: 'lazy', decoding: 'async', onerror: function (e) { var c = e.target.parentNode; c.parentNode.classList.remove('has-cover'); c.remove(); } })
+          ]) : (anyCover ? h('div', { class: 'card-cover is-ph', 'aria-hidden': 'true' }, [ h('span', { text: monogram(p.title) }) ]) : null),
           h('div', { class: 'card-top' }, [
             h('span', { class: 'tag', text: p.tag }),
             h('span', { class: 'when', text: p.year })
@@ -406,7 +437,7 @@
     $('#project-status').textContent = 'Showing ' + n + ' ' + (id === 'all' ? '' : catLabel(id).toLowerCase() + ' ') + (n === 1 ? 'project' : 'projects');
   }
 
-  tabKeys($('#project-tabs'), cats, function () { return activeCat; }, 'tab-', setCategory);
+  tabKeys($('#project-tabs'), visCats, function () { return activeCat; }, 'tab-', setCategory);
 
   /* ---------- gallery: graphic design and photography ---------- */
   var G = D.gallery || { categories: [], items: [] };
@@ -420,8 +451,9 @@
     for (var i = 0; i < gCats.length; i++) if (gCats[i].id === id) return gCats[i].label;
     return id;
   }
+  function visGal() { return gCats.filter(function (c) { return c.id === 'all' || galItems(c.id).length > 0; }); }
   function renderGalleryTabs() {
-    buildTabs($('#gallery-tabs'), gCats, activeGal, 'gtab-', 'gallery-panel',
+    buildTabs($('#gallery-tabs'), visGal(), activeGal, 'gtab-', 'gallery-panel',
       function (id) { return galItems(id).length; }, setGallery);
   }
   // The "All" tab shows only a few pieces per category so the page stays short;
@@ -568,7 +600,7 @@
       ? 'Showing featured work from each category, ' + n + (n === 1 ? ' piece' : ' pieces') + ' in total'
       : 'Showing ' + n + ' ' + (id === 'all' ? '' : galLabel(id).toLowerCase() + ' ') + (n === 1 ? 'piece' : 'pieces');
   }
-  tabKeys($('#gallery-tabs'), gCats, function () { return activeGal; }, 'gtab-', setGallery);
+  tabKeys($('#gallery-tabs'), visGal, function () { return activeGal; }, 'gtab-', setGallery);
 
   /* ---------- project details dialog ---------- */
   var pd = $('#project-dialog');
@@ -580,6 +612,21 @@
   var openedByNav = false;
   var lastOpener = null;
 
+  // Details can be plain paragraphs, or lines that start with "Problem:", "Role:", "Solution:" or "Result:"
+  // which become their own small headed sections (a short case study).
+  function detailBlocks(text) {
+    var wrap = h('div', { class: 'pd-case' });
+    String(text).split(/\n+/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var m = /^(problem|role|solution|approach|result|results|outcome|impact|goal|my role)\s*:\s*(.+)$/i.exec(line);
+      if (m) {
+        var name = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+        wrap.appendChild(section(name, h('p', { class: 'pd-sum', text: m[2] })));
+      } else wrap.appendChild(h('p', { class: 'pd-sum', text: line }));
+    });
+    return wrap;
+  }
   function section(title, content) {
     return h('section', { class: 'pd-sec' }, [ h('h3', { text: title }), content ]);
   }
@@ -667,7 +714,7 @@
       h('h2', { id: 'pd-title', class: 'pd-title', text: p.title }),
       h('div', { class: 'pd-meta' }, [ h('span', { class: 'tag', text: p.tag }), h('span', { class: 'when', text: p.year }) ]),
       h('p', { class: 'pd-sum', text: p.summary }),
-      has(p.details) ? h('p', { class: 'pd-sum', text: p.details }) : null,
+      has(p.details) ? detailBlocks(p.details) : null,
       section('Tech stack', h('ul', { class: 'chips' }, p.stack.map(chip))),
       section('Links', linksEl(p)),
       section('Screenshots', galleryEl(p)),
@@ -846,6 +893,20 @@
   /* ---------- socials ---------- */
   function renderSocials() {
     var box = $('#social-list');
+    var mail = (D.socials || []).filter(function (s) { return s.icon === 'mail' && has(s.href) && has(s.value); })[0];
+    if (mail) {
+      var cta = h('div', { class: 'cta' }, [
+        h('div', { class: 'cta-text' }, [
+          h('strong', { text: has(D.cta) ? D.cta : 'Open to a web development or systems internship.' }),
+          h('span', { class: 'meta', text: 'The quickest way to reach me is email.' })
+        ]),
+        h('div', { class: 'cta-actions' }, [
+          h('a', { class: 'btn-solid', href: mail.href, text: 'Email me' }),
+          h('button', { class: 'resume', type: 'button', onclick: function () { copyText(mail.value, 'Email'); } }, [ 'Copy email' ])
+        ])
+      ]);
+      box.parentNode.insertBefore(cta, box);
+    }
     (D.socials || []).forEach(function (s) {
       var live = s.info || (has(s.href) && has(s.value));
       var head = [
@@ -885,12 +946,12 @@
     var topbar = $('.topbar'), nav = $('.nav'), theme = $('#theme');
     if (!topbar || !nav) return null;
     
-    // "Mav / About": the part of the page you are in, rolling up or down as you scroll
+    // "MAV / About": the part of the page you are in, rolling up or down as you scroll
     var homeLink = $('.nav a[href="#top"]');
-    var short = homeLink ? homeLink.textContent.trim().slice(0, 3).toUpperCase() : 'Mav';
+    var short = homeLink ? homeLink.textContent.trim().slice(0, 3).toUpperCase() : 'MAV';
     var view = h('span', { class: 'crumb-view' }, [ h('span', { class: 'crumb-cur', text: 'Home' }) ]);
     var crumb = h('div', { class: 'nav-crumb' }, [
-      h('a', { class: 'crumb-home', href: '#top', text: short || 'Mav', 'aria-label': 'Back to the top' }),
+      h('a', { class: 'crumb-home', href: '#top', text: short || 'MAV', 'aria-label': 'Back to the top' }),
       h('span', { class: 'crumb-sep', 'aria-hidden': 'true', text: '/' }),
       view
     ]);
