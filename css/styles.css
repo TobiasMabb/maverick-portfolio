@@ -1058,3 +1058,65 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   text-align: justify; text-justify: inter-word; text-align-last: left;
   -webkit-hyphens: none; hyphens: none; overflow-wrap: break-word; word-break: normal;
 }
+
+/* =====================================================================
+   Phone standard (640px and below). One type scale, 8px spacing rhythm.
+   Scale: 46 / 28 / 22 / 20 / 18 / 16 body / 15 secondary / 14 chips / 13 and 12 labels.
+   Kept last so it wins over earlier phone rules. Desktop and tablet are untouched.
+   ===================================================================== */
+@media (max-width: 640px) {
+  /* hero: one screen. Photo beside the name, buttons in a row, contacts in one card */
+  .hero {
+    display: grid; grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "st st" "ac ac" "fc fc";
+    row-gap: 14px; column-gap: 16px; align-items: center; min-height: 0; padding-block: 20px 8px;
+  }
+  .id { display: contents; }
+  .id .eyebrow { grid-area: eb; font-size: 12px; margin: 0; }
+  .orb, .portrait { grid-area: orb; width: 92px; height: 92px; max-width: none; margin: 0; justify-self: start; align-self: center; border-radius: 50%; object-fit: cover; }
+  .orb::before, .orb::after { display: none; }
+  .id h1 { grid-area: nm; margin: 0; min-width: 0; }
+  .id h1 .first { display: block; font-size: min(40px, calc((100vw - 148px) / 4.9)); }
+  .id h1 .rest { display: block; font-size: 19px; line-height: 1.2; margin-top: 4px; }
+  .id .creds { grid-area: cr; font-size: 14px; line-height: 1.5; margin: 0; }
+  .id .intro { grid-area: in; font-size: 16px; line-height: 1.6; margin: 0; }
+  .id .status { grid-area: st; justify-self: start; margin: 0; font-size: 14px; }
+  .id .actions { grid-area: ac; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .id .actions > * { height: 48px; font-size: 16px; width: auto; min-width: 0; padding-inline: 12px; }
+  .facts { grid-area: fc; display: block; margin-top: 4px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .facts li + li { border-top: 1px solid var(--line); }
+  .contact { box-shadow: none; border-radius: 0; min-height: 52px; padding: 10px 18px; }
+  .c-label { display: none; }
+  .c-value { font-size: 15px; }
+
+  /* sections */
+  main section { padding-top: 56px; padding-bottom: 56px; }
+  main section h2 { font-size: 28px; line-height: 1.15; }
+  .sec-body > .hint { font-size: 15px; line-height: 1.6; }
+  .lead { font-size: 16px; line-height: 1.6; }
+  .sec-body h3, .skills h3, .skill-group h3 { font-size: 13px; }
+  .bullets li { font-size: 15px; line-height: 1.6; }
+  .job-toggle strong, .job-role { font-size: 18px; }
+  .job-co, .job-toggle .org { font-size: 15px; }
+  .tl-body strong, .rows strong { font-size: 18px; }
+  .tl-body p { font-size: 15px; }
+
+  /* chips, tabs, tags, buttons */
+  .chips li { font-size: 14px; }
+  .chips.sm li { font-size: 13px; }
+  .tabs [role="tab"] { min-height: 44px; font-size: 14px; }
+  .tag { font-size: 12px; }
+  .g-more { min-height: 40px; }
+
+  /* project cards */
+  .card { padding: 20px; border-radius: 24px; }
+  .card-cover { margin: -20px -20px 4px; }
+  .card-open::after { border-radius: 24px; }
+  .card .card-title, .card .card-open { font-size: 20px; }
+  .card-sum { font-size: 15px; }
+  .case-box p { font-size: 15px; }
+  .case-box b { font-size: 12px; }
+  .card-cta { font-size: 16px; }
+  .g-car .g-head h3 { font-size: 20px; }
+  .social { font-size: 16px; }
+}
