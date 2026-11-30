@@ -5,6 +5,20 @@
   'use strict';
 
   var D = window.PORTFOLIO || {};
+  // a project or certificate saved in the database without text gets the written text from data.js
+  (function () {
+    var F = window.PORTFOLIO_DEFAULTS || { details: {}, story: {} };
+    (D.projects || []).forEach(function (p) {
+      var key = F.details[p.id] ? p.id : null;
+      // the database may use other ids, so also match on the project's name
+      (F.match || []).forEach(function (m) { if (!key && new RegExp(m[0], 'i').test(p.title + ' ' + p.id)) key = m[1]; });
+      if (!key) return;
+      if (!p.details && F.details[key]) p.details = F.details[key];
+      // only when the database has no problem/outcome columns yet (once they exist, what you saved is used)
+      if (p.problem === undefined && p.outcome === undefined && F.facts && F.facts[key]) { p.problem = F.facts[key].problem; p.outcome = F.facts[key].outcome; }
+    });
+    (D.achievements || []).concat(D.training || []).forEach(function (c) { if (!c.story && F.story[c.id]) c.story = F.story[c.id]; });
+  })();
   var root = document.documentElement;
 
   /* ---------- small helpers ---------- */
@@ -135,6 +149,23 @@
   }
 
   /* ---------- work experience ---------- */
+  function renderJourney() {
+    var ol = $('#journey-list');
+    if (!ol) return;
+    var items = D.journey || [];
+    if (!items.length) { var hd = ol.previousElementSibling; if (hd) hd.remove(); ol.remove(); return; }
+    items.forEach(function (e) {
+      ol.appendChild(h('li', null, [
+        h('span', { class: 'tl-year', text: e.year }),
+        h('div', { class: 'tl-body' }, [
+          h('strong', { text: e.title }),
+          has(e.place) ? h('span', { class: 'org', text: e.place }) : null,
+          has(e.text) ? h('p', { text: e.text }) : null
+        ])
+      ]));
+    });
+  }
+
   function renderExperience() {
     var box = $('#experience-list');
     var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
@@ -320,10 +351,9 @@
     (D.skills || []).forEach(function (g) {
       box.appendChild(h('div', { class: 'group' }, [
         h('h3', { text: g.group }),
-        h('ul', { class: 'chips' }, g.items.map(skillChip))
+        h('ul', { class: 'chips' }, g.items.map(chip))
       ]));
     });
-    if ((D.projects || []).length) box.appendChild(h('p', { class: 'skills-note', text: 'The small number on a skill is how many of my projects use it.' }));
   }
 
   /* ---------- projects: categories, cards ---------- */
@@ -391,6 +421,13 @@
     var w = String(title).split(/\s+/).filter(function (x) { return x.length > 2 && !/^(for|and|the|of)$/i.test(x); });
     return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : String(title).slice(0, 2)).toUpperCase();
   }
+  // the short problem and outcome shown on the card (edited in the Admin page)
+  function caseFacts(p) { return { problem: String(p.problem || '').trim(), outcome: String(p.outcome || '').trim() }; }
+  // a project counts as live when it has a working link called live, demo or website
+  function isLive(p) {
+    return (p.links || []).some(function (l) { return has(l.url) && /live|demo|website|site/i.test(l.label || ''); });
+  }
+
   function renderGrid() {
     var grid = $('#project-grid');
     grid.textContent = '';
@@ -412,7 +449,10 @@
             h('img', { src: coverOf(p), alt: '', loading: 'lazy', decoding: 'async', onerror: function (e) { var c = e.target.parentNode; c.parentNode.classList.remove('has-cover'); c.remove(); } })
           ]) : (anyCover ? h('div', { class: 'card-cover is-ph', 'aria-hidden': 'true' }, [ h('span', { text: monogram(p.title) }) ]) : null),
           h('div', { class: 'card-top' }, [
-            h('span', { class: 'tag', text: p.tag }),
+            h('span', { class: 'card-badges' }, [
+              h('span', { class: 'tag', text: p.tag }),
+              isLive(p) ? h('span', { class: 'live' }, [ h('i', { 'aria-hidden': 'true' }), 'Live' ]) : null
+            ]),
             h('span', { class: 'when', text: p.year })
           ]),
           h('h3', { class: 'card-title' }, [
@@ -422,6 +462,14 @@
             }, [ p.title ])
           ]),
           h('p', { class: 'card-sum', text: p.summary }),
+          (function () {
+            var f = caseFacts(p);
+            if (!f.problem && !f.outcome) return null;
+            return h('div', { class: 'case-box' }, [
+              f.problem ? h('div', { class: 'cb-problem' }, [ h('b', null, [ h('i', { 'aria-hidden': 'true' }), 'Problem' ]), h('p', { text: f.problem }) ]) : null,
+              f.outcome ? h('div', { class: 'cb-outcome' }, [ h('b', null, [ h('i', { 'aria-hidden': 'true' }), 'Outcome' ]), h('p', { text: f.outcome }) ]) : null
+            ]);
+          })(),
           h('ul', { class: 'chips sm' }, p.stack.slice(0, 4).map(chip).concat(more)),
           h('span', { class: 'card-cta', 'aria-hidden': 'true' }, [ 'View details', icon('arrow') ])
         ])
@@ -439,10 +487,12 @@
 
   tabKeys($('#project-tabs'), visCats, function () { return activeCat; }, 'tab-', setCategory);
 
-  /* ---------- gallery: graphic design and photography ---------- */
+  /* ---------- gallery: tabs, a moving carousel per category on "All", a tidy grid per category ---------- */
   var G = D.gallery || { categories: [], items: [] };
   var gCats = [{ id: 'all', label: 'All' }].concat(G.categories || []);
   var activeGal = 'all';
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var carousels = [];
 
   function galItems(cat) {
     return (G.items || []).filter(function (it) { return cat === 'all' || it.category === cat; });
@@ -456,149 +506,175 @@
     buildTabs($('#gallery-tabs'), visGal(), activeGal, 'gtab-', 'gallery-panel',
       function (id) { return galItems(id).length; }, setGallery);
   }
-  // The "All" tab shows only a few pieces per category so the page stays short;
-  // each category has a "View more work" button that opens its own tab.
-  var GAL_FEATURED = 3;
-
-  // Adds one card per piece to a list. Clicking a card opens the viewer on that piece.
-  function galCards(list, ul) {
-    var real = list.filter(function (it) { return has(it.src); });
-    var set = real.map(function (it) {
+  // pieces with a picture come first, so "coming soon" tiles do not lead the row
+  function picturesFirst(list) {
+    return list.filter(function (it) { return has(it.src); }).concat(list.filter(function (it) { return !has(it.src); }));
+  }
+  function galSet(items) {
+    return items.filter(function (it) { return has(it.src); }).map(function (it) {
       return { src: it.src, caption: it.title + (has(it.caption) ? ' — ' + it.caption : '') };
     });
-    list.forEach(function (it) {
-      if (has(it.src)) {
-        var idx = real.indexOf(it);
-        ul.appendChild(h('li', null, [
-          h('button', {
-            class: 'g-item', type: 'button', 'aria-label': 'View larger: ' + it.title,
-            onclick: function () { openLightbox(set, idx); }
-          }, [
-            h('img', {
-              src: it.src, alt: it.title, loading: 'lazy',
-              onerror: function (e) {
-                var btn = e.target.parentNode;
-                btn.classList.add('is-pending');
-                e.target.remove();
-                btn.appendChild(icon('image'));
-                btn.appendChild(h('span', { text: 'Image not found' }));
-              }
-            }),
-            h('span', { class: 'g-cap' }, [
-              h('strong', { text: it.title }),
-              has(it.caption) ? h('span', { text: it.caption }) : null
-            ])
+  }
+  function galTile(it, set, idx, copy) {
+    var li;
+    if (has(it.src)) {
+      li = h('li', null, [
+        h('button', {
+          class: 'g-item g-tile', type: 'button', 'aria-label': 'View larger: ' + it.title,
+          onclick: function () { openLightbox(set, idx); }
+        }, [
+          h('img', {
+            src: it.src, alt: copy ? '' : it.title, loading: 'lazy', draggable: 'false',
+            onerror: function (e) {
+              var btn = e.target.parentNode;
+              btn.classList.add('is-pending');
+              e.target.remove();
+              btn.appendChild(icon('image'));
+              btn.appendChild(h('span', { text: 'Image not found' }));
+            }
+          }),
+          h('span', { class: 'g-cap' }, [
+            h('strong', { text: it.title }),
+            has(it.caption) ? h('span', { text: it.caption }) : null
           ])
-        ]));
-      } else {
-        ul.appendChild(h('li', null, [
-          h('div', {
-            class: 'g-item is-pending', style: 'aspect-ratio:' + (it.ratio || '4 / 3'),
-            role: 'img', 'aria-label': it.title + ' coming soon'
-          }, [ icon('image'), h('span', { text: it.title + ' · soon' }) ])
-        ]));
+        ])
+      ]);
+    } else {
+      li = h('li', null, [
+        h('div', { class: 'g-item g-tile is-pending', role: 'img', 'aria-label': it.title + ' coming soon' }, [ icon('image'), h('span', { text: it.title + ' · soon' }) ])
+      ]);
+    }
+    if (copy) { li.setAttribute('aria-hidden', 'true'); var bt = li.querySelector('button'); if (bt) bt.tabIndex = -1; }
+    return li;
+  }
+
+  // The row drifts by itself. Touching, clicking, dragging or moving over it stops it,
+  // and it starts again 4 seconds after the last interaction.
+  var RESUME_MS = 4000;
+  function makeCarousel(view, track, dir) {
+    var pos = 0, half = 0, last = 0, holdUntil = 0, visible = true, raf = 0, dragging = false, startX = 0, startPos = 0, moved = false;
+    var speed = 26 * dir; // pixels per second
+    function measure() { half = track.scrollWidth / 2; }
+    function hold() { holdUntil = performance.now() + RESUME_MS; }
+    function wrap() { if (half > 0) { while (pos >= half) pos -= half; while (pos < 0) pos += half; } }
+    function frame(now) {
+      raf = 0;
+      var dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      if (now >= holdUntil && !dragging) {
+        // a scroll the visitor made (finger, wheel, keys) is adopted instead of fought
+        if (Math.abs(view.scrollLeft - pos) > 1.5) pos = view.scrollLeft;
+        pos += speed * dt / 1000;
+        wrap();
+        view.scrollLeft = pos;
       }
+      if (visible) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!raf && visible && !reduceMotion) { last = 0; raf = requestAnimationFrame(frame); } }
+    function adopt() { pos = view.scrollLeft; wrap(); }
+    ['pointerenter', 'pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'].forEach(function (t) {
+      view.addEventListener(t, function () { hold(); if (t !== 'pointermove' && t !== 'pointerenter') adopt(); }, { passive: true });
     });
+    view.addEventListener('scroll', function () {
+      if (Math.abs(view.scrollLeft - pos) > 1.5) { hold(); adopt(); }
+      // endless loop for hand scrolling too
+      if (half > 0 && view.scrollLeft >= half) { view.scrollLeft -= half; adopt(); }
+      else if (half > 0 && view.scrollLeft <= 0 && dir < 0) { view.scrollLeft += half; adopt(); }
+    }, { passive: true });
+    // mouse drag
+    view.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = false; startX = e.clientX; startPos = view.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) { moved = true; view.classList.add('is-dragging'); }
+      if (moved) { view.scrollLeft = startPos - dx; adopt(); hold(); }
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false; view.classList.remove('is-dragging'); hold();
+      if (moved) setTimeout(function () { moved = false; }, 0);
+    });
+    view.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } hold(); }, true);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) { measure(); start(); }
+      }, { rootMargin: '80px' }).observe(view);
+    }
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', function () { measure(); if (dir < 0 && !pos) { pos = half - 1; view.scrollLeft = pos; } });
+    measure();
+    if (dir < 0) { pos = Math.max(0, half - 1); view.scrollLeft = pos; }
+    start();
   }
 
-  // pieces with a picture come first, so "coming soon" cards do not take the top spots
-  function picturesFirst(list) {
-    var withPic = list.filter(function (it) { return has(it.src); });
-    var without = list.filter(function (it) { return !has(it.src); });
-    return withPic.concat(without);
+  function goCategory(id) {
+    setGallery(id);
+    var t = document.getElementById('gtab-' + id);
+    $('#gallery-tabs').scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (t) t.focus({ preventScroll: true });
   }
 
-  function renderGalleryGrid() {
-    var grid = $('#gallery-grid');
-    var groups = $('#gallery-groups');
-    if (!groups) {
-      // index.html is an older copy without the "All" groups box: create it here so nothing breaks
-      groups = h('div', { class: 'g-groups', id: 'gallery-groups', hidden: true });
-      grid.parentNode.insertBefore(groups, grid);
-    }
-    grid.textContent = '';
-    groups.textContent = '';
-    var list = galItems(activeGal);
-    var realCats = gCats.slice(1);
-    var grouped = activeGal === 'all' && realCats.length > 1;
-
-    groups.hidden = !(grouped && list.length);
-    grid.hidden = grouped && list.length > 0;
-
-    if (!list.length) {
-      grid.classList.add('is-empty');
-      grid.appendChild(h('li', { class: 'empty' }, [
-        icon('image'),
-        h('strong', { text: 'Nothing in ' + galLabel(activeGal).toLowerCase() + ' yet' }),
-        h('span', { text: 'New work will be added here.' })
-      ]));
-      return;
-    }
-    grid.classList.remove('is-empty');
-
-    if (!grouped) { galCards(list, grid); return; }
-
-    realCats.forEach(function (c) {
+  function renderGalleryAll(box) {
+    var cats = (G.categories || []).filter(function (c) { return galItems(c.id).length > 0; });
+    cats.forEach(function (c, ci) {
       var items = picturesFirst(galItems(c.id));
-      if (!items.length) return;
-      var ul = h('ul', { class: 'gallery-grid' });
-      galCards(items, ul);
-      // computers show the first few pieces; phones swipe through every piece
-      Array.prototype.forEach.call(ul.children, function (li, i) { if (i >= GAL_FEATURED) li.classList.add('g-extra'); });
-      var more = items.length - GAL_FEATURED;
-      var dots = h('div', { class: 'g-dots', 'aria-hidden': 'true' });
-      groups.appendChild(h('section', { class: 'g-group', 'aria-label': c.label }, [
+      var set = galSet(items);
+      var per = Math.max(1, Math.ceil(2000 / (items.length * 266)));
+      var track = h('ul', { class: 'g-track' });
+      var rounds = reduceMotion ? 1 : per * 2;
+      for (var r = 0; r < rounds; r++) {
+        items.forEach(function (it) { track.appendChild(galTile(it, set, set.findIndex ? set.findIndex(function (s) { return s.src === it.src; }) : 0, r > 0)); });
+      }
+      var view = h('div', { class: 'g-view', tabindex: '-1' }, [ track ]);
+      box.appendChild(h('section', { class: 'g-car', 'aria-label': c.label }, [
         h('div', { class: 'g-head' }, [
           h('h3', null, [ c.label, h('span', { class: 'count', text: String(items.length) }) ]),
-          more > 0 ? h('button', {
+          h('button', {
             class: 'g-more', type: 'button',
-            'aria-label': 'View more ' + c.label.toLowerCase() + ' work, ' + items.length + ' pieces in total',
-            onclick: function () {
-              setGallery(c.id);
-              var t = document.getElementById('gtab-' + c.id);
-              var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              $('#gallery-tabs').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
-              if (t) t.focus({ preventScroll: true });
-            }
-          }, [ 'View more work', icon('arrow') ]) : null
+            'aria-label': 'View all ' + c.label.toLowerCase() + ' work, ' + items.length + ' pieces in total',
+            onclick: function () { goCategory(c.id); }
+          }, [ 'View all work', icon('arrow') ])
         ]),
-        h('div', { class: 'g-rail' }, [ ul ]),
-        dots
+        view
       ]));
-      wireRail(ul, dots);
+      if (!reduceMotion) carousels.push(function () { makeCarousel(view, track, ci % 2 ? -1 : 1); });
     });
+    carousels.forEach(function (f) { f(); });
+    carousels = [];
   }
 
-  // On phones each category is a swipeable row, with small dots underneath showing where you are.
-  function wireRail(ul, dots) {
-    var slides = ul.children;
-    var n = slides.length;
-    var count = Math.min(n, 7); // a long row still gets a short, tidy set of dots
-    for (var i = 0; i < count; i++) dots.appendChild(h('span', { class: 'dot' }));
-    function index() {
-      var best = 0, bestD = Infinity, mid = ul.scrollLeft + ul.clientWidth / 2;
-      for (var i = 0; i < n; i++) {
-        var d = Math.abs(slides[i].offsetLeft + slides[i].offsetWidth / 2 - mid);
-        if (d < bestD) { bestD = d; best = i; }
-      }
-      return best;
+  function renderGallery() {
+    var box = $('#gallery-carousels');
+    var grid = $('#gallery-grid');
+    if (!box || !grid) return;
+    box.textContent = '';
+    grid.textContent = '';
+    var list = galItems(activeGal);
+    var all = activeGal === 'all';
+    box.hidden = !all;
+    grid.hidden = all;
+    if (!list.length) {
+      box.hidden = false; grid.hidden = true;
+      box.appendChild(h('div', { class: 'empty' }, [ icon('image'), h('strong', { text: 'Nothing here yet' }), h('span', { text: 'New work will be added here.' }) ]));
+      return;
     }
-    function update() {
-      var on = n < 2 ? 0 : Math.round(index() * (count - 1) / (n - 1));
-      for (var k = 0; k < dots.children.length; k++) dots.children[k].classList.toggle('on', k === on);
-    }
-    ul.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    if (all) { renderGalleryAll(box); return; }
+    var items = picturesFirst(list);
+    var set = galSet(items);
+    var n = 0;
+    items.forEach(function (it) { grid.appendChild(galTile(it, set, has(it.src) ? n++ : 0, false)); });
   }
   function setGallery(id) {
     activeGal = id;
     renderGalleryTabs();
-    renderGalleryGrid();
+    renderGalleryTabs();
+  renderGallery();
     var n = galItems(id).length;
-    $('#gallery-status').textContent = id === 'all' && gCats.length > 2
-      ? 'Showing featured work from each category, ' + n + (n === 1 ? ' piece' : ' pieces') + ' in total'
-      : 'Showing ' + n + ' ' + (id === 'all' ? '' : galLabel(id).toLowerCase() + ' ') + (n === 1 ? 'piece' : 'pieces');
+    $('#gallery-status').textContent = 'Showing ' + n + ' ' + (id === 'all' ? '' : galLabel(id).toLowerCase() + ' ') + (n === 1 ? 'piece' : 'pieces');
   }
   tabKeys($('#gallery-tabs'), visGal, function () { return activeGal; }, 'gtab-', setGallery);
 
@@ -712,7 +788,7 @@
     pdBody.textContent = '';
     [
       h('h2', { id: 'pd-title', class: 'pd-title', text: p.title }),
-      h('div', { class: 'pd-meta' }, [ h('span', { class: 'tag', text: p.tag }), h('span', { class: 'when', text: p.year }) ]),
+      h('div', { class: 'pd-meta' }, [ h('span', { class: 'tag', text: p.tag }), isLive(p) ? h('span', { class: 'live' }, [ h('i', { 'aria-hidden': 'true' }), 'Live' ]) : null, h('span', { class: 'when', text: p.year }) ]),
       h('p', { class: 'pd-sum', text: p.summary }),
       has(p.details) ? detailBlocks(p.details) : null,
       section('Tech stack', h('ul', { class: 'chips' }, p.stack.map(chip))),
@@ -790,8 +866,8 @@
   var certByNav = false;
   var certOpener = null;
 
-  function photoGrid(set, label, withCaptions) {
-    var wrap = h('div', { class: 'gallery moments' });
+  function photoGrid(set, label, withCaptions, big) {
+    var wrap = h('div', { class: 'gallery moments' + (big ? ' cert-big' : '') });
     set.forEach(function (s, idx) {
       var fig = h('figure', { class: 'moment' }, [
         h('button', {
@@ -847,6 +923,7 @@
         has(it.meta) ? h('span', { class: 'tag', text: it.meta }) : null,
         has(it.year) ? h('span', { class: 'when', text: it.year }) : null
       ]),
+      certs.length ? section(certs.length > 1 ? 'Certificates' : 'Certificate', photoGrid(certs, it.title, false, true)) : null,
       has(it.story) ? h('p', { class: 'pd-sum story', text: it.story }) : null,
       rel ? h('div', { class: 'btn-row' }, [
         h('button', {
@@ -858,8 +935,7 @@
           }
         }, [ 'Related project: ' + rel.title, icon('arrow') ])
       ]) : null,
-      acts.length ? section('Activities and highlights', photoGrid(acts, it.title, true)) : null,
-      certs.length ? section(certs.length > 1 ? 'Certificates' : 'Certificate', photoGrid(certs, it.title, false)) : null
+      acts.length ? section('Activities and highlights', photoGrid(acts, it.title, true)) : null
     ].forEach(function (n) { if (n) cdBody.appendChild(n); });
     cdBody.scrollTop = 0;
     var multi = certSiblings(it).length > 1;
@@ -1031,8 +1107,8 @@
       var out = [];
       [
         ['hero', 'Home', 'Top of the page'], ['about', 'About', 'Summary, work experience and education'],
-        ['skills', 'Skills', 'Tools and languages'], ['achievements', 'Achievements', 'Awards, certificates and training'],
-        ['projects', 'Projects', 'Selected work'], ['gallery', 'Gallery', 'Graphic design and photography'],
+        ['projects', 'Projects', 'Selected work'], ['achievements', 'Achievements', 'Awards, certificates and training'],
+        ['skills', 'Skills', 'Tools and languages'], ['gallery', 'Gallery', 'Graphic design and photography'],
         ['socials', 'Socials', 'Contact and links']
       ].forEach(function (s) {
         out.push({ kind: 'Section', title: s[1], sub: s[2], keys: '', act: function () { goSection(s[0]); } });
@@ -1158,7 +1234,7 @@
     var links = {};
     $$('.nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
     links.hero = links.top;
-    var ids = ['hero', 'about', 'skills', 'achievements', 'projects', 'gallery', 'socials'];
+    var ids = ['hero', 'about', 'projects', 'achievements', 'skills', 'gallery', 'socials'];
 
     var bubble = h('span', { class: 'nav-bubble', 'aria-hidden': 'true' });
     nav.insertBefore(bubble, nav.firstChild);
@@ -1229,13 +1305,13 @@
   /* ---------- start ---------- */
   renderContactStrip();
   renderExperience();
+  renderJourney();
   renderCerts('#achievement-list', D.achievements);
   renderCerts('#training-list', D.training);
   renderSkills();
   renderTabs();
   renderGrid();
-  renderGalleryTabs();
-  renderGalleryGrid();
+  renderGallery();
   renderSocials();
   var topUI = buildTopbar();
   initSearch(topUI && topUI.searchBtn);

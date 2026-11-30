@@ -588,9 +588,9 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
 
 /* Justified paragraphs. Hyphenation keeps the word gaps even, and the last line stays left aligned. */
 .lead, .hint, .id .intro, .bullets li, .pd-sum, .pd-empty, .moment figcaption {
-  text-align: justify; text-justify: inter-word;
-  -webkit-hyphens: auto; hyphens: auto;
-  overflow-wrap: break-word; text-wrap: pretty;
+  text-align: left;
+  -webkit-hyphens: none; hyphens: none;
+  overflow-wrap: normal; text-wrap: pretty;
 }
 /* paragraphs in a section run the full width, so their right edge lines up with the cards and dividers */
 .sec-body > p, .lead, .pd-sum { max-width: none; }
@@ -625,7 +625,7 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   /* education rows: the date sits under the details, like the work experience rows */
   .rows:not(.certs) li { flex-direction: column; gap: var(--sp-2); }
   .rows:not(.certs) .when { padding-top: 0; }
-  .lead { font-size: 19px; line-height: 1.58; -webkit-hyphens: auto; hyphens: auto; }
+  .lead { font-size: 19px; line-height: 1.58; }
   .bullets { padding-left: 20px; }
   .g-head { margin-bottom: var(--sp-3); }
 }
@@ -779,8 +779,8 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
 
 @media (max-width: 640px) {
   /* fewer wide gaps in justified paragraphs */
-  .lead { font-size: 18px; line-height: 1.6; text-justify: inter-word; overflow-wrap: break-word; }
-  .id .intro { font-size: 19px; text-justify: inter-word; }
+  .lead { font-size: 18px; line-height: 1.6; }
+  .id .intro { font-size: 19px; }
   .job .bullets { font-size: 16px; line-height: 1.6; padding-left: 18px; }
   .jobs .job { padding: var(--sp-5) 20px; }
 }
@@ -930,4 +930,131 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   .pd-sum { font-size: 16px; line-height: 1.7; }
   .foot { font-size: 14px; }
   .nav-crumb { font-size: 16px; }
+}
+
+/* ---------- card facts, live badge, journey timeline ---------- */
+.card-badges { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 3px rgba(48, 209, 88, .2); }
+.card-facts { margin: 2px 0 0; display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.card-facts dt { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.card-facts dd { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pd-meta .live { margin-left: 2px; }
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; position: relative; padding-bottom: 26px; }
+.timeline li:last-child { padding-bottom: 4px; }
+.timeline li::before { content: ""; position: absolute; left: 72px; top: 10px; bottom: -4px; width: 1px; background: var(--line); }
+.timeline li:last-child::before { display: none; }
+.timeline li::after { content: ""; position: absolute; left: 68px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 4px var(--bg, transparent); }
+.tl-year { font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.tl-body { padding-left: 22px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tl-body strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.tl-body .org { color: var(--muted); font-size: 15px; }
+.tl-body p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--muted); max-width: 60ch; }
+@media (max-width: 640px) {
+  .timeline li { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .timeline li::before { left: 55px; }
+  .timeline li::after { left: 51px; }
+  .tl-body { padding-left: 16px; }
+  .tl-body strong { font-size: 16.5px; }
+  .tl-body p { font-size: 14.5px; }
+  .card-facts dd { font-size: 14px; }
+}
+
+/* ---------- words stay whole everywhere ---------- */
+.lead, .hint, .id .intro, .bullets li, .pd-sum, .card-sum, .card-facts dd, .tl-body p { -webkit-hyphens: none; hyphens: none; text-align: left; }
+.card-facts dd { -webkit-line-clamp: 3; }
+
+/* ---------- gallery: a moving carousel for each category ---------- */
+.g-carousels { display: flex; flex-direction: column; gap: 44px; }
+.g-car { display: block; grid-template-columns: none; padding: 0; margin: 0; border: 0; min-height: 0; gap: 0; }
+.g-view {
+  overflow: hidden; padding: 6px 0 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.g-track { --tw: 250px; list-style: none; margin: 0; padding: 0; display: flex; width: max-content; }
+.g-track > li { flex: 0 0 auto; margin: 0 16px 0 0; }
+.g-tile { width: var(--tw); height: calc(var(--tw) * 1.25); }
+.g-tile img { width: 100%; height: 100%; object-fit: cover; }
+.g-tile.is-pending { min-height: 0; }
+.is-moving .g-track { animation: g-slide var(--dur, 40s) linear infinite; will-change: transform; }
+.g-car.rev .g-track { animation-direction: reverse; }
+.g-car.is-moving:hover .g-track, .g-car.is-moving:focus-within .g-track, .g-car.paused .g-track { animation-play-state: paused; }
+@keyframes g-slide { to { transform: translateX(-50%); } }
+.g-car:not(.is-moving) .g-view { overflow-x: auto; scrollbar-width: thin; -webkit-mask-image: none; mask-image: none; }
+.g-pause { min-width: 76px; justify-content: center; }
+@media (max-width: 640px) {
+  .g-track { --tw: 190px; }
+  .g-track > li { margin-right: 12px; }
+  .g-carousels { gap: 34px; }
+}
+.g-car .g-head h3 { font-size: 22px; font-weight: 600; letter-spacing: -.015em; text-transform: none; color: var(--fg); }
+@media (max-width: 640px) { .g-car .g-head h3 { font-size: 20px; } }
+
+/* full words and full sentences on the cards: no cut-off text */
+.card-facts dd { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* phone type: calmer paragraph size */
+@media (max-width: 640px) {
+  .lead { font-size: 16.5px; line-height: 1.65; }
+  .id .intro { font-size: 16.5px; }
+  .card-facts dd { font-size: 14.5px; line-height: 1.55; }
+  .card-facts dt { font-size: 11.5px; }
+  .tl-body strong, .rows strong { font-size: 16.5px; }
+  .pd-sum { font-size: 16px; line-height: 1.6; }
+  .hint, .sec-body > .hint { font-size: 15px; }
+}
+
+/* gallery tabs: carousels on All, an even grid of same-size tiles on a category */
+.gallery-grid.uni { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.gallery-grid.uni > li { margin: 0; break-inside: auto; }
+.gallery-grid.uni .g-tile { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.g-carousels[hidden], .gallery-grid.uni[hidden] { display: none; }
+.g-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.g-view::-webkit-scrollbar { display: none; }
+.g-view.is-dragging { cursor: grabbing; }
+.g-view.is-dragging .g-tile { pointer-events: none; }
+.is-moving .g-track, .g-track { animation: none !important; will-change: auto; }
+.g-car:not(.is-moving) .g-view { scrollbar-width: none; }
+
+/* a certificate opens large, at the full width of the panel */
+.gallery.cert-big { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cert-big .moment .shot { aspect-ratio: auto; height: auto; max-height: none; background: transparent; }
+.cert-big .moment .shot img { width: 100%; height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; }
+.cert-big .moment .shot:hover img { transform: none; }
+#gallery-tabs { scroll-margin-top: 96px; }
+
+/* problem and outcome panel on project cards */
+.case-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px; background: rgba(127, 127, 127, .10); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.case-box > div { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.case-box > div:only-child { grid-column: 1 / -1; }
+.case-box > div + div { border-left: 1px solid var(--line); }
+.case-box b { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.case-box b i { width: 7px; height: 7px; border-radius: 50%; background: #ff453a; }
+.case-box .cb-outcome b i { background: #30d158; }
+.case-box p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--fg); text-align: left; }
+@media (max-width: 640px) {
+  .case-box { grid-template-columns: 1fr; }
+  .case-box > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* project cards: every part sits on the same line across a row, whatever the text length */
+@supports (grid-template-rows: subgrid) {
+  .project-grid > li { display: grid; grid-row: span 7; grid-template-rows: subgrid; }
+  .project-grid > li > .card { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: var(--sp-3); align-content: start; }
+  .card > .card-cover { grid-row: 1; }
+  .card > .card-top { grid-row: 2; align-self: center; }
+  .card > .card-title { grid-row: 3; align-self: start; }
+  .card > .card-sum { grid-row: 4; align-self: start; }
+  .card > .case-box { grid-row: 5; align-self: stretch; }
+  .card > .chips { grid-row: 6; align-self: start; }
+  .card > .card-cta { grid-row: 7; align-self: end; margin-top: 0; justify-self: start; }
+}
+
+/* About text is always justified, whatever is typed in Admin. Words are never split with hyphens. */
+#about .lead, #about .lead p, #about .sec-body > p {
+  text-align: justify; text-justify: inter-word; text-align-last: left;
+  -webkit-hyphens: none; hyphens: none; overflow-wrap: break-word; word-break: normal;
 }

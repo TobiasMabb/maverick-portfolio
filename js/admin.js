@@ -134,6 +134,7 @@
     if (/mime type|not supported|not allowed/i.test(m)) return 'That file type is not allowed. Use JPG, PNG, WebP, GIF, PDF, Word, PowerPoint, Excel or ZIP.';
     if (/maximum allowed size|too large|payload/i.test(m)) return 'That file is too big. The limit is 20 MB.';
     if (/(story|related)/i.test(m) && /column|schema cache/i.test(m)) return 'The database needs one small update first. Run sql/4-achievement-details.sql in the Supabase SQL Editor, then try again.';
+    if (/(problem|outcome)/i.test(m) && /column|schema cache/i.test(m)) return 'The database needs one small update first. Run sql/6-problem-outcome.sql in the Supabase SQL Editor, then try again.';
     if (/duplicate key/i.test(m)) return 'An item with that name already exists. Change the title slightly.';
     return m;
   }
@@ -587,6 +588,9 @@
     var year = inp(r.year, { maxlength: 12 });
     var summary = area(r.summary, { rows: 4 });
     var details = area(r.details, { rows: 4 });
+    var hasFacts = existing ? ('problem' in existing) : (!state.data.projects.length || state.data.projects.some(function (p) { return 'problem' in p; }));
+    var problem = area(r.problem || '', { rows: 2, maxlength: 160, placeholder: 'One short sentence about what was wrong or missing.' });
+    var outcome = area(r.outcome || '', { rows: 2, maxlength: 160, placeholder: 'One short sentence about what changed because of it.' });
     var stack = inp(r.stack.join(', '), { placeholder: 'Next.js, React, Supabase' });
     function currentId() { return isNew ? slug(title.value) : r.id; }
     title.addEventListener('input', function () { if (isNew) idBox.value = slug(title.value); });
@@ -596,6 +600,7 @@
     var pub = switchBox('Show on the website', r.published);
     var fTitle = field('Title', title, '', false, true), fCat = field('Category', cat), fTag = field('Label', tag, 'A short word shown on the card.', false, true),
       fYear = field('Year', year, '', false, true), fSum = field('Summary', summary, 'Shown on the card (first 3 lines) and at the top of the details window.', false, true),
+      fProb = field('Problem (card)', problem, 'Shown in the red box on the card. Keep it to one short sentence.'), fOut = field('Outcome (card)', outcome, 'Shown in the green box on the card. Keep it to one short sentence.'),
       fDet = field('More details (optional)', details), fStack = field('Tech stack', stack, 'Separate with commas. The first four show on the card, all show in the details window.');
 
     openEditor(ctx, {
@@ -605,12 +610,14 @@
         fTitle,
         field('Web address name', idBox, 'Used in the link to this project, for example index.html#project-' + (r.id || 'your-title') + '. Cannot change after saving.'),
         h('div', { class: 'row3' }, [fCat, fTag, fYear]),
-        fSum, fDet, fStack,
+        fSum]
+        .concat(hasFacts ? [fProb, fOut] : [h('p', { class: 'hint-line', text: 'To add the Problem and Outcome boxes, run sql/6-problem-outcome.sql once in the Supabase SQL Editor.' })])
+        .concat([fDet, fStack,
         field('Links', links.el, 'Leave a link address empty to show "Link coming soon".', true),
         field('Screenshots', shots.el, 'Pictures are shrunk automatically to load fast. Add as many as you like.', true),
         field('Documentation files', docs.el, 'PDF, Word, PowerPoint, Excel or ZIP up to 20 MB, or paste a link.', true),
         pub
-      ],
+      ]),
       validate: function () {
         var ok = true;
         ok = requireText(fTitle, title, 'Enter a title.') && ok;
@@ -626,6 +633,7 @@
           summary: summary.value.trim(), details: details.value.trim(), stack: parseList(stack.value),
           links: links.get(), screenshots: shots.get(), docs: docs.get(), published: pub.input.checked
         };
+        if (hasFacts) { rec.problem = problem.value.trim(); rec.outcome = outcome.value.trim(); }
         if (isNew) {
           rec.id = uniqueId(slug(title.value), state.data.projects.map(function (p) { return p.id; }));
           rec.sort = nextSort('projects');

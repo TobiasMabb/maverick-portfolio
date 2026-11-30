@@ -60,7 +60,7 @@
       projects: rows.projects.map(function (r) {
         return {
           id: r.id, title: r.title, category: r.category, tag: r.tag || '', year: r.year || '',
-          summary: r.summary || '', details: r.details || '', stack: r.stack || [],
+          summary: r.summary || '', details: r.details || '', problem: r.problem == null ? undefined : r.problem, outcome: r.outcome == null ? undefined : r.outcome, stack: r.stack || [],
           links: Array.isArray(r.links) ? r.links : [],
           screenshots: imgs(r.screenshots),
           docs: Array.isArray(r.docs) ? r.docs : []

@@ -36,9 +36,9 @@
   <nav class="nav" aria-label="Main">
     <a href="#top">Maverick</a>
     <a href="#about">About</a>
-    <a href="#skills">Skills</a>
-    <a href="#achievements">Achievements</a>
     <a href="#projects">Projects</a>
+    <a href="#achievements">Achievements</a>
+    <a href="#skills">Skills</a>
     <a href="#gallery">Gallery</a>
     <a class="chip" href="#socials">Socials
       <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 2M5 2h7v7"/></svg>
@@ -94,27 +94,14 @@
         </li>
       </ul>
 
+      <h3>Journey</h3>
+      <ol class="timeline" id="journey-list"></ol>
+
       <h3>Languages spoken</h3>
       <ul class="rows two">
         <li><div><strong>Filipino</strong><span class="meta">Native</span></div></li>
         <li><div><strong>English</strong><span class="meta">Proficient</span></div></li>
       </ul>
-    </div>
-  </section>
-
-  <section id="skills" aria-labelledby="h-skills">
-    <h2 id="h-skills">Skills</h2>
-    <div class="sec-body skills" id="skills-list"></div>
-  </section>
-
-  <section id="achievements" aria-labelledby="h-achievements">
-    <h2 id="h-achievements">Achievements</h2>
-    <div class="sec-body">
-      <p class="hint">Select an entry to see the certificate and photos from the activity behind it.</p>
-      <h3>Achievements</h3>
-      <ul class="rows certs" id="achievement-list"></ul>
-      <h3>Certifications and training</h3>
-      <ul class="rows certs" id="training-list"></ul>
     </div>
   </section>
 
@@ -130,14 +117,30 @@
     </div>
   </section>
 
+  <section id="achievements" aria-labelledby="h-achievements">
+    <h2 id="h-achievements">Achievements</h2>
+    <div class="sec-body">
+      <p class="hint">Select an entry to see the certificate and photos from the activity behind it.</p>
+      <h3>Achievements</h3>
+      <ul class="rows certs" id="achievement-list"></ul>
+      <h3>Certifications and training</h3>
+      <ul class="rows certs" id="training-list"></ul>
+    </div>
+  </section>
+
+  <section id="skills" aria-labelledby="h-skills">
+    <h2 id="h-skills">Skills</h2>
+    <div class="sec-body skills" id="skills-list"></div>
+  </section>
+
   <section id="gallery" aria-labelledby="h-gallery">
     <h2 id="h-gallery">Gallery</h2>
     <div class="sec-body">
       <p class="hint">Graphic design work and photography. Select an image to view it larger.</p>
       <div class="tabs" role="tablist" aria-label="Gallery categories" id="gallery-tabs"></div>
       <div id="gallery-panel" role="tabpanel">
-        <div class="g-groups" id="gallery-groups" hidden></div>
-        <ul class="gallery-grid" id="gallery-grid"></ul>
+        <div class="g-carousels" id="gallery-carousels"></div>
+        <ul class="gallery-grid uni" id="gallery-grid" hidden></ul>
       </div>
       <p class="sr-only" id="gallery-status" role="status"></p>
     </div>

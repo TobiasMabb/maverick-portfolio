@@ -36,6 +36,18 @@ window.PORTFOLIO = {
     }
   ],
 
+
+  /* ---------- Journey (About section) ----------
+     A short timeline. Each entry: year, title, place, text. Edit freely. */
+  journey: [
+    { year: '2021', title: 'Senior High School, ICT Track', place: 'Narra Integrated School', text: 'Started studying ICT and graduated with honors in 2023.' },
+    { year: '2022', title: 'ICT Work Immersion', place: 'Yabytes Internet Cafe', text: 'First hands-on experience of everyday IT work outside the classroom.' },
+    { year: '2023', title: 'BS Information Technology', place: 'Palawan State University', text: 'Began the degree and focused on web development, databases and programming in Python.' },
+    { year: '2024', title: 'Gym Attendant / Fitness Coach', place: 'Island Punch Fitness', text: 'Started working with members every day, which built my communication and customer service skills.' },
+    { year: '2025', title: 'Sui Builders Program and MVP Building', place: 'Puerto Princesa City', text: 'Completed the program and placed second in the MVP Building competition.' },
+    { year: '2026', title: 'Capstone and client work', place: 'Palawan State University', text: 'Built PSU SportsTrack, the Island Punch gym system, an ESP32 camera trigger, a GIS study and a musician\'s app.' }
+  ],
+
   /* ---------- Achievements, certifications and training ----------
      Each item has one of three looks, depending on its images:
 
@@ -49,6 +61,13 @@ window.PORTFOLIO = {
      3. You do not have a copy  ->  images: []
         The item still shows, with no picture box. Nothing looks missing.
 
+     Optional extras that make an item open a details panel when selected:
+        story: 'A few sentences about what happened.',
+        related: 'island-punch-gym-system',      (the id of one of your projects)
+        and in images, add  role: 'activity'  to photos of the event or work, for example
+        { src: 'images/certificates/demo-day.jpg', caption: 'Our team at the demo day', role: 'activity' }
+     Pictures without a role are treated as the certificate itself.
+
      To remove an item from the page completely, add  hidden: true  to it.
      (Delete the item or leave it in the file, either works.) */
   achievements: [
@@ -57,6 +76,7 @@ window.PORTFOLIO = {
       title: '2nd Place, SUI Builders Palawan MVP Building',
       meta: 'Puerto Princesa City',
       year: '2025',
+      story: 'Placed second at the SUI Builders Palawan MVP Building competition in Puerto Princesa City in 2025, a competition about building a working minimum viable product (MVP).',
       images: [ { src: '', caption: '2nd Place certificate, SUI Builders Palawan MVP Building' } ]
     }
   ],
@@ -67,6 +87,7 @@ window.PORTFOLIO = {
       title: 'Sui Builders Program, Palawan',
       meta: 'DICT MIMAROPA / Trabahong Digital / YGG Pilipinas',
       year: '2025',
+      story: 'Completed the Sui Builders Program in Palawan in 2025, organized with DICT MIMAROPA, Trabahong Digital and YGG Pilipinas, which introduces building applications on the Sui blockchain.',
       images: [ { src: '', caption: 'Certificate, Sui Builders Program, Palawan' } ]
     },
     {
@@ -74,6 +95,7 @@ window.PORTFOLIO = {
       title: 'ICT Work Immersion',
       meta: 'Yabytes Internet Cafe',
       year: '2022',
+      story: 'Completed the ICT work immersion at Yabytes Internet Cafe in 2022 as part of Senior High School, my first hands-on experience of everyday IT work outside the classroom.',
       images: [ { src: '', caption: 'Certificate, ICT Work Immersion at Yabytes Internet Cafe' } ]
     }
   ],
@@ -108,7 +130,9 @@ window.PORTFOLIO = {
       tag: 'Web App',
       year: '2026',
       summary: 'A mobile-friendly gym management app that replaces Excel and paper with member, client, and walk-in tracking, installment payments, and automated sales reports.',
-      details: '',
+      details: 'Problem: Members, walk-ins and installments were tracked in Excel and on paper, which is slow and easy to get wrong.\nRole: Designed and developed the system for the gym where I work, so it fits how the staff actually use it day to day.\nSolution: A mobile-friendly web app for tracking members, walk-ins, installment payments and sales reports.\nApproach: Staff record members, clients and walk-ins, track installment payments, and generate sales reports as PDFs.\nResult: Attendance, payments and sales now live in one place.',
+      problem: 'Members, walk-ins and installments were tracked in Excel and on paper, which is slow and easy to get wrong.',
+      outcome: 'Attendance, payments and sales now live in one place.',
       stack: ['Next.js', 'React', 'Tailwind CSS', 'Supabase', 'jsPDF', 'PostgreSQL'],
       links: [
         { label: 'Live system', url: '' },
@@ -128,7 +152,9 @@ window.PORTFOLIO = {
       tag: 'Capstone',
       year: '2026',
       summary: 'Web-based tournament management system for PSU\'s inter-campus sports events. Features real-time score updates and role-based access for admins, coaches, and players.',
-      details: '',
+      details: 'Problem: Inter-campus events needed teams, schedules and scores in one place, visible to everyone live.\nRole: Designed and developed the system as my capstone project.\nSolution: A web-based tournament system with live scores and role-based access for admins, coaches and players.\nApproach: Real-time score updates run on Supabase Realtime. Admins manage events, coaches manage their teams, and players see their own information.\nResult: Scores update live for everyone watching instead of being relayed by hand.',
+      problem: 'Inter-campus events needed teams, schedules and scores in one place, visible to everyone live.',
+      outcome: 'Scores update live for everyone watching instead of being relayed by hand.',
       stack: ['React', 'Supabase Realtime', 'Tailwind CSS'],
       links: [
         { label: 'Live system', url: '' },
@@ -148,7 +174,9 @@ window.PORTFOLIO = {
       tag: 'IoT',
       year: '2026',
       summary: 'ESP32-S3 based remote camera trigger with Firebase Realtime Database and Cloudinary integration, Discord webhook notifications, and canvas-based timestamp watermarking.',
-      details: '',
+      details: 'Problem: Parcels left at an unattended address can go missing, and cash-on-delivery payments need someone present to receive them.\nRole: Built the hardware, the ESP32-S3 firmware and the cloud pipeline.\nSolution: A secure drop box that receives parcels and payments without anyone at the door.\nApproach: The ESP32-S3 is programmed in Arduino C++ and reports to Firebase Realtime Database. Each photo is uploaded to Cloudinary, stamped with the date and time, and announced through a Discord webhook.\nResult: Parcels and payments are handled safely while nobody is home, with a photo record of each drop.',
+      problem: 'Parcels left at an unattended address can go missing, and cash-on-delivery payments need someone present.',
+      outcome: 'Parcels and payments are handled safely while nobody is home, with a photo record of each drop.',
       stack: ['ESP32-S3', 'Firebase', 'Cloudinary', 'C++'],
       links: [
         { label: 'Live system', url: '' },
@@ -168,7 +196,9 @@ window.PORTFOLIO = {
       tag: 'GIS',
       year: '2026',
       summary: 'Spatial analysis of tourist spot accessibility in Puerto Princesa City using QGIS: distance classification, buffer zone generation, road network routing, and a formatted map panel layout.',
-      details: '',
+      details: 'Problem: A plain map does not show which attractions are easy to reach.\nRole: Carried out the whole analysis and the final map layout in QGIS.\nSolution: QGIS maps that classify attractions by distance, buffer zones and road routes.\nApproach: Loaded OpenStreetMap data with QuickOSM in EPSG:32651, classified attractions by distance, generated buffer zones, ran road network routing and arranged the results in a formatted map panel layout.\nResult: Maps showing how accessible each attraction is by distance and by road.',
+      problem: 'A plain map does not show which attractions are easy to reach.',
+      outcome: 'Maps showing how accessible each attraction is by distance and by road.',
       stack: ['QGIS', 'OpenStreetMap', 'QuickOSM', 'Network Analysis', 'Graduated Symbology', 'EPSG:32651'],
       links: [
         { label: 'Project files', url: '' }
@@ -187,7 +217,9 @@ window.PORTFOLIO = {
       tag: 'App-Dev',
       year: '2026',
       summary: 'A full-stack musician\'s companion app for accessing chords, lyrics, and key transposition, with a built-in metronome, YouTube song import, and set-list management.',
-      details: '',
+      details: 'Problem: Musicians juggle separate apps for chords, lyrics, transposing, a metronome and set lists.\nRole: Built the full-stack app.\nSolution: A Django app with chords, lyrics, transposition, a metronome, YouTube import and set lists.\nApproach: Chord and lyrics lookup, key transposition, a built-in metronome, YouTube song import and set-list management come together in one Django project.\nResult: Everything a band needs for practice or a gig, in one place.',
+      problem: 'Musicians juggle separate apps for chords, lyrics, transposing, a metronome and set lists.',
+      outcome: 'Everything a band needs for practice or a gig, in one place.',
       stack: ['Django', 'HTML', 'CSS', 'YouTube API', 'Metronome API', 'Lyrics & Chords API'],
       links: [
         { label: 'Live system', url: '' },
@@ -241,3 +273,12 @@ window.PORTFOLIO = {
     { id: 'location',  label: 'Location',  icon: 'pin',       value: 'Puerto Princesa, Palawan', href: '', info: true }
   ]
 };
+
+/* The written project details and achievement stories above are also kept here, so the site can show them
+   for any project or certificate whose database entry has none yet (matched by id). */
+(function () {
+  var P = window.PORTFOLIO, snap = { details: {}, facts: {}, story: {}, match: [ ['sports\\s*-?\\s*track', 'psu-sportstrack'], ['island punch|gym', 'island-punch-gym-system'], ['d\\.?r\\.?o\\.?p\\b|receptacle|drop box', 'drop-camera-trigger'], ['\\bgis\\b|spatial|mapping', 'tourist-gis-mapping'], ['synco', 'synco'] ] };
+  (P.projects || []).forEach(function (p) { if (p.details) snap.details[p.id] = p.details; snap.facts[p.id] = { problem: p.problem || '', outcome: p.outcome || '' }; });
+  (P.achievements || []).concat(P.training || []).forEach(function (c) { if (c.story) snap.story[c.id] = c.story; });
+  window.PORTFOLIO_DEFAULTS = snap;
+})();
