@@ -184,6 +184,9 @@ body::after {
 .btn-solid:hover { opacity: .88; }
 .resume:active, .btn-solid:active { transform: scale(.97); }
 
+/* phone-only shortcut to the Socials section */
+.hero-contact { display: none; }
+
 /* glowing orb: stands in for the portrait until a new photo is added */
 .orb {
   grid-area: orb; position: relative; justify-self: center;
@@ -1120,3 +1123,167 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   .g-car .g-head h3 { font-size: 20px; }
   .social { font-size: 16px; }
 }
+
+/* =========================================================
+   Cleanup pass: one calm rhythm, no stray colour, tidy rows
+   ========================================================= */
+/* an empty tab strip showed as a small dot */
+.tabs:empty { display: none; }
+
+/* the accent blue is for focus rings only; links read as part of the black-and-white design */
+.card-cta { color: var(--fg); font-weight: 600; }
+.foot a { color: var(--muted); transition: color .2s; }
+.foot a:hover { color: var(--fg); }
+.foot { align-items: center; }
+
+/* the last row of a list needs no divider: the section already has one */
+.rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* achievements: the divider stays inside the text edges, and the year sits beside the title */
+.certs li.is-link {
+  border-bottom: 0;
+  background-image: linear-gradient(var(--line), var(--line));
+  background-size: calc(100% - 28px) 1px; background-position: center bottom; background-repeat: no-repeat;
+}
+.certs li.is-link:last-child { background-image: none; }
+.certs li { align-items: flex-start; }
+.certs .row-side { align-self: flex-start; }
+.certs .when { padding-top: 2px; }
+
+/* languages: two plain columns that line up */
+.rows.two { flex-direction: row; gap: 48px; align-items: flex-start; }
+.rows.two li { flex: 0 1 auto; min-width: 140px; padding: 0; border-bottom: 0; }
+
+/* projects: two-line summary so every card ends the same way; a lone last card spans the row */
+.card-sum { -webkit-line-clamp: 2; }
+@media (min-width: 861px) {
+  .project-grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  main section { padding-block: 88px; }
+}
+
+/* hero: photo sits closer to the name */
+@media (min-width: 1101px) {
+  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+}
+
+/* socials: even cards, pending ones grouped quietly at the end */
+.social { min-height: 100px; justify-content: center; }
+.is-pending-card { min-height: 0; padding-block: 16px; }
+.is-pending-card .soc-ico { width: 40px; height: 40px; }
+
+/* gallery placeholders: quieter */
+.g-tile.is-pending, .gallery-grid .is-pending { opacity: .7; }
+
+@media (max-width: 640px) {
+  /* about is left-aligned on phones: justified text opens wide gaps in narrow lines */
+  #about .lead, #about .lead p, #about .sec-body > p { text-align: left; text-align-last: auto; text-justify: auto; }
+  .rows.two { gap: 32px; }
+  .rows.two li { flex: 1 1 0; min-width: 0; }
+  .rows:not(.certs) li { flex-direction: column; }
+  .rows strong, .row-open strong, .job-head strong { text-wrap: balance; }
+  .skills .chips, .skills .group .chips { gap: 8px; }
+  .chips li { padding: 8px 14px; font-size: 14.5px; }
+  .g-tile { width: 180px; }
+  main section { padding-block: 52px; }
+}
+
+/* =====================================================================
+   Phone hero, final layout: rounded-square photo beside the name,
+   justified intro, buttons, then one contact bar (email in full, other contacts as round icons)
+   ===================================================================== */
+@media (max-width: 640px) {
+  .hero {
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 18px; row-gap: 16px; padding-block: 20px 20px;
+  }
+  .orb, .portrait { width: 104px; height: 104px; border-radius: 28px; justify-self: start; align-self: center; }
+  .id h1 { align-self: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .id h1 .first { line-height: 1; margin-left: -.03em; }
+  .id h1 .rest { margin-top: 2px; line-height: 1.2; }
+  .id .eyebrow { margin-bottom: -2px; }
+
+  /* text blocks share one left edge and a justified right edge */
+  .id .creds { text-align: left; }
+  .id .intro { text-align: justify; text-justify: inter-word; text-align-last: left; hyphens: none; overflow-wrap: break-word; max-width: none; }
+  .id .status { margin-top: 0; }
+  .id .status + .actions, .id .actions { margin-top: 0; }
+  .id h1 .first { font-size: min(40px, calc((100vw - 170px) / 4.9)); }
+
+  /* contacts: three equal text tiles */
+  .facts { display: flex; gap: 10px; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .facts li { flex: 1 1 0; min-width: 0; }
+  .facts li + li { border-top: 0; }
+  .facts .contact {
+    width: 100%; min-height: 48px; padding: 0 8px; justify-content: center; border-radius: 16px;
+    box-shadow: inset 0 0 0 1px var(--line); background: none;
+  }
+  .facts .contact .ico, .facts .c-value { display: none; }
+  .facts .c-text { display: block; text-align: center; }
+  .facts .c-label { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--fg); }
+  .facts .contact:hover { background: var(--glass); }
+}
+
+@media (max-width: 350px) {
+  .id .eyebrow { font-size: 11px; letter-spacing: .03em; }
+  .id .intro { font-size: 15px; }
+  .hero { column-gap: 14px; grid-template-columns: 92px minmax(0, 1fr); }
+  .orb, .portrait { width: 92px; height: 92px; }
+  .id h1 .first { font-size: calc((100vw - 156px) / 4.9); }
+}
+
+
+/* phone hero: round photo, intro kept, no contact tiles; one small button leads to the Socials section */
+@media (max-width: 640px) {
+  .hero { grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "st st" "ac ac" "hc hc"; }
+  .facts { display: none; }
+  .orb, .portrait { border-radius: 50%; }
+  .id .intro { text-align: left; text-align-last: auto; }
+  .hero-contact {
+    grid-area: hc; display: flex; align-items: center; justify-content: center;
+    min-height: 44px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; color: var(--fg);
+    transition: background .2s, transform .2s var(--ease);
+  }
+  .hero-contact:hover { background: var(--glass); }
+  .hero-contact:active { transform: scale(.98); }
+}
+
+/* =====================================================================
+   One button family, everywhere
+   Primary actions: 48px, 16px/600, full pill. Solid = main action, glass = second, outline = third.
+   Small controls (tabs, "view all", copy): 44px, 15px/600, pill.
+   Text links with an arrow: 15px/600.
+   ===================================================================== */
+.resume, .btn-solid, .hero-contact { min-height: 48px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; border-radius: 999px; }
+.hero-contact { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent); }
+.hero-contact:hover { background: var(--glass); }
+
+.tabs [role="tab"], .g-more, .copy { min-height: 44px; font-size: 15px; border-radius: 999px; }
+.g-more, .copy { font-weight: 600; letter-spacing: -.01em; }
+.g-more { padding-inline: 18px; }
+
+.card-cta, .row-cta { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--fg); gap: 6px; }
+.card-cta .ico, .row-cta .ico { width: 16px; height: 16px; }
+
+@media (max-width: 640px) {
+  .id .actions > *, .hero-contact { height: 48px; min-height: 48px; font-size: 16px; }
+  .tabs [role="tab"], .g-more, .copy { min-height: 44px; font-size: 15px; }
+  .card-cta, .row-cta, .card .card-cta { font-size: 15px; }
+}
+
+/* phone: the hero flows straight into About, so the thin divider right under the buttons goes */
+@media (max-width: 640px) {
+  #about, html.mo #about { border-top: 0; }
+  #about::before, html.mo #about.mo-sec::before { display: none; }
+}
+
+/* =====================================================================
+   No divider lines between sections or list rows (phone and desktop).
+   Spacing does the separating. The timeline's vertical line and the lines inside cards stay.
+   ===================================================================== */
+main section, html.mo main section.mo-sec { border-top: 0; }
+#about::before, html.mo main section.mo-sec::before { display: none; }
+.rows li, .job { border-bottom: 0; }
+.certs li.is-link { background-image: none; }
+.foot { border-top: 0; }
+@media (max-width: 640px) { .facts, .foot { border-top: 0; } }

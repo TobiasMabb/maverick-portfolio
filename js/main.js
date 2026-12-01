@@ -983,7 +983,10 @@
       ]);
       box.parentNode.insertBefore(cta, box);
     }
-    (D.socials || []).forEach(function (s) {
+    // links that work come first; the "coming soon" ones follow together
+    var isLiveSoc = function (s) { return s.info || (has(s.href) && has(s.value)); };
+    var socs = (D.socials || []).filter(isLiveSoc).concat((D.socials || []).filter(function (s) { return !isLiveSoc(s); }));
+    socs.forEach(function (s) {
       var live = s.info || (has(s.href) && has(s.value));
       var head = [
         h('span', { class: 'soc-ico' }, [ icon(s.icon) ]),
@@ -1106,7 +1109,7 @@
     function build() {
       var out = [];
       [
-        ['hero', 'Home', 'Top of the page'], ['about', 'About', 'Summary, work experience and education'],
+        ['hero', 'Home', 'Top of the page'], ['about', 'About', 'Summary, work experience, education and journey'],
         ['projects', 'Projects', 'Selected work'], ['achievements', 'Achievements', 'Awards, certificates and training'],
         ['skills', 'Skills', 'Tools and languages'], ['gallery', 'Gallery', 'Graphic design and photography'],
         ['socials', 'Socials', 'Contact and links']
