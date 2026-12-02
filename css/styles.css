@@ -1071,7 +1071,7 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
   /* hero: one screen. Photo beside the name, buttons in a row, contacts in one card */
   .hero {
     display: grid; grid-template-columns: 92px minmax(0, 1fr);
-    grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "st st" "ac ac" "fc fc";
+    grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "ac ac" "fc fc";
     row-gap: 14px; column-gap: 16px; align-items: center; min-height: 0; padding-block: 20px 8px;
   }
   .id { display: contents; }
@@ -1234,7 +1234,7 @@ a, button, summary, [role="tab"], label.switch { touch-action: manipulation; }
 
 /* phone hero: round photo, intro kept, no contact tiles; one small button leads to the Socials section */
 @media (max-width: 640px) {
-  .hero { grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "st st" "ac ac" "hc hc"; }
+  .hero { grid-template-areas: "eb eb" "orb nm" "cr cr" "in in" "ac ac" "hc hc"; }
   .facts { display: none; }
   .orb, .portrait { border-radius: 50%; }
   .id .intro { text-align: left; text-align-last: auto; }
@@ -1287,3 +1287,116 @@ main section, html.mo main section.mo-sec { border-top: 0; }
 .certs li.is-link { background-image: none; }
 .foot { border-top: 0; }
 @media (max-width: 640px) { .facts, .foot { border-top: 0; } }
+
+/* =====================================================================
+   Phone motion: swipeable projects, sliding tab highlight, pop-in skills, press feel
+   ===================================================================== */
+/* sliding highlight under the selected tab (all sizes) */
+.tabs { position: relative; }
+.tab { position: relative; z-index: 1; }
+.tab-ind {
+  position: absolute; left: 0; top: 4px; z-index: 0; height: 40px; width: 0; border-radius: 999px;
+  background: var(--seg-on); box-shadow: var(--shadow-sm); pointer-events: none;
+  transition: transform .45s cubic-bezier(.32, .72, 0, 1), width .45s cubic-bezier(.32, .72, 0, 1);
+}
+.tabs.has-ind .tab[aria-selected="true"] { background: transparent; box-shadow: none; }
+
+@keyframes mo-pop { from { opacity: 0; transform: translateY(10px) scale(.88); } }
+
+@media (max-width: 640px) {
+  /* press feel: things sink a little under your finger */
+  .card, .social, .certs li.is-link, .btn-solid, .resume, .hero-contact, .copy, .g-more, .tab {
+    transition-property: transform, background-color, box-shadow, opacity, color;
+    transition-duration: .2s; transition-timing-function: cubic-bezier(.23, 1, .32, 1);
+  }
+  .card:active, .social:active { transform: scale(.985); }
+  .certs li.is-link:active { background-color: var(--glass); }
+  .btn-solid:active, .resume:active, .hero-contact:active, .copy:active, .g-more:active, .tab:active { transform: scale(.96); }
+
+  /* skills pop in one after another */
+  html.mo .skills.mo-in .chips li { animation: mo-pop .55s cubic-bezier(.23, 1, .32, 1) backwards; }
+  html.mo .skills.mo-in .chips li:nth-child(1) { animation-delay: .10s; }
+  html.mo .skills.mo-in .chips li:nth-child(2) { animation-delay: .15s; }
+  html.mo .skills.mo-in .chips li:nth-child(3) { animation-delay: .20s; }
+  html.mo .skills.mo-in .chips li:nth-child(4) { animation-delay: .25s; }
+  html.mo .skills.mo-in .chips li:nth-child(5) { animation-delay: .30s; }
+  html.mo .skills.mo-in .chips li:nth-child(6) { animation-delay: .35s; }
+  html.mo .skills.mo-in .chips li:nth-child(n+7) { animation-delay: .40s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-ind { transition: none; }
+  html.mo .skills .chips li { animation: none; }
+}
+
+/* =====================================================================
+   Project cards: a little shorter, every part still there
+   ===================================================================== */
+.card { padding: 26px; }
+.card-cover { margin: -26px -26px 4px; aspect-ratio: 2 / 1; }
+.sec-body .card-title { font-size: 22px; }
+@supports (grid-template-rows: subgrid) {
+  .project-grid > li > .card { row-gap: 10px; }
+}
+.card { gap: 10px; }
+.case-box > div { padding: 12px 16px; gap: 4px; }
+.case-box p { font-size: 14px; line-height: 1.5; }
+.chips.sm { gap: 6px; }
+
+@media (max-width: 640px) {
+  .card { padding: 18px; border-radius: 24px; }
+  .card-cover { margin: -18px -18px 2px; aspect-ratio: 2.1 / 1; }
+  .card .card-title, .card .card-open { font-size: 19px; line-height: 1.22; }
+  .card .card-sum { font-size: 14.5px; line-height: 1.5; }
+  .case-box > div { padding: 11px 14px; }
+  .case-box p { font-size: 14.5px; line-height: 1.5; }
+  .case-box b { font-size: 11.5px; }
+  .card-top .tag { font-size: 12px; }
+}
+
+/* =====================================================================
+   Education rows (resume style) and the skills strip under the hero
+   ===================================================================== */
+.edu { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.edu li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.edu-main, .edu-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.edu-main strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.edu-prog { color: var(--muted); font-size: 15.5px; }
+.edu-side { align-items: flex-end; text-align: right; flex-shrink: 0; }
+.edu-years { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.edu-place { color: var(--muted); font-size: 14.5px; }
+@media (max-width: 640px) {
+  .edu { gap: 20px; }
+  .edu li { flex-direction: column; gap: 6px; }
+  .edu-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; text-align: left; gap: 4px 12px; }
+  .edu-main strong { font-size: 16.5px; }
+  .edu-prog { font-size: 15px; }
+  .edu-years { font-size: 14.5px; }
+  .edu-place { font-size: 14px; }
+}
+
+.skill-strip {
+  display: grid; gap: 8px; margin: 6px auto 0; max-width: 1360px; overflow: hidden; color: inherit; text-decoration: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.skill-strip[hidden] { display: none; }
+.ss-row { display: block; overflow: hidden; }
+.ss-track { display: flex; width: max-content; gap: 8px; padding-right: 8px; animation: ss-run calc(var(--n) * 3.2s) linear infinite; }
+.ss-track.rev { animation-direction: reverse; }
+.skill-strip:hover .ss-track, .skill-strip:active .ss-track, .skill-strip:focus-visible .ss-track { animation-play-state: paused; }
+.ss-item {
+  white-space: nowrap; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+@keyframes ss-run { to { transform: translateX(-50%); } }
+@media (min-width: 641px) { .ss-item { font-size: 14.5px; padding: 8px 16px; } }
+@media (max-width: 640px) { .skill-strip { margin-top: 4px; margin-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ss-track { animation: none; width: auto; flex-wrap: wrap; padding: 0 20px; }
+  .ss-item[aria-hidden="true"] { display: none; }
+  .skill-strip { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* the intro is followed straight by the buttons now that the status pill is gone */
+.id .intro + .actions { margin-top: 26px; }
+@media (max-width: 640px) { .id .intro + .actions { margin-top: 0; } }

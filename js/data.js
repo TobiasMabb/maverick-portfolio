@@ -39,13 +39,20 @@ window.PORTFOLIO = {
 
   /* ---------- Journey (About section) ----------
      A short timeline. Each entry: year, title, place, text. Edit freely. */
+  /* ---------- Education ----------
+     Shown as rows, newest first. Change the text, add or delete rows freely. */
+  education: [
+    { school: 'Palawan State University', program: 'Bachelor of Science in Information Technology', years: '2023 - Present', place: 'Puerto Princesa City, Palawan' },
+    { school: 'Narra Integrated School',  program: 'Senior High School, ICT Track',                 years: '2021 - 2023',    place: 'Narra, Palawan' }
+  ],
+
+  /* ---------- Journey (milestones outside the classroom) ----------
+     The timeline shows these in order. Keep year short (four digits). */
   journey: [
-    { year: '2021', title: 'Senior High School, ICT Track', place: 'Narra Integrated School', text: 'Started studying ICT and graduated with honors in 2023.' },
-    { year: '2022', title: 'ICT Work Immersion', place: 'Yabytes Internet Cafe', text: 'First hands-on experience of everyday IT work outside the classroom.' },
-    { year: '2023', title: 'BS Information Technology', place: 'Palawan State University', text: 'Began the degree and focused on web development, databases and programming in Python.' },
-    { year: '2024', title: 'Gym Attendant / Fitness Coach', place: 'Island Punch Fitness', text: 'Started working with members every day, which built my communication and customer service skills.' },
-    { year: '2025', title: 'Sui Builders Program and MVP Building', place: 'Puerto Princesa City', text: 'Completed the program and placed second in the MVP Building competition.' },
-    { year: '2026', title: 'Capstone and client work', place: 'Palawan State University', text: 'Built PSU SportsTrack, the Island Punch gym system, an ESP32 camera trigger, a GIS study and a musician\'s app.' }
+    { year: '2022',      title: 'ICT Work Immersion',                          place: 'Yabytes Internet Cafe',                                text: 'Completed my work immersion and got my first hands-on experience of everyday IT work.' },
+    { year: '2024',      title: 'System Administrator, Gym Attendant and Fitness Coach', place: 'Island Punch Fitness, San Miguel, Puerto Princesa', text: 'Still working with members every day, administering the gym system and keeping the sales records accurate.' },
+    { year: '2025',      title: 'Sui Builders Program, Palawan',               place: 'DICT MIMAROPA, Trabahong Digital and YGG Pilipinas',   text: 'Completed the program and placed second in the MVP Building competition.' },
+    { year: '2026',      title: 'Capstone and client work',                    place: 'Palawan State University',                             text: 'Built PSU SportsTrack, the Island Punch gym system, an ESP32 camera trigger, a GIS study and a musician\'s app.' }
   ],
 
   /* ---------- Achievements, certifications and training ----------

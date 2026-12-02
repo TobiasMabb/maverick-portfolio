@@ -149,6 +149,49 @@
   }
 
   /* ---------- work experience ---------- */
+  function renderEducation() {
+    var ul = $('#education-list');
+    if (!ul) return;
+    var items = D.education || [];
+    if (!items.length) { var hd = ul.previousElementSibling; if (hd) hd.remove(); ul.remove(); return; }
+    items.forEach(function (e) {
+      ul.appendChild(h('li', null, [
+        h('div', { class: 'edu-main' }, [
+          h('strong', { text: e.school }),
+          has(e.program) ? h('span', { class: 'edu-prog', text: e.program }) : null
+        ]),
+        h('div', { class: 'edu-side' }, [
+          has(e.years) ? h('span', { class: 'edu-years', text: e.years }) : null,
+          has(e.place) ? h('span', { class: 'edu-place', text: e.place }) : null
+        ])
+      ]));
+    });
+  }
+
+  // two slow rows of skill names under the hero, moving in opposite directions
+  function renderSkillStrip() {
+    var box = $('#skill-strip');
+    if (!box) return;
+    var names = [];
+    (D.skills || []).forEach(function (g) { (g.items || []).forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
+    if (names.length < 4) return;
+    var rows = [[], []];
+    names.forEach(function (n, i) { rows[i % 2].push(n); });
+    rows.forEach(function (list, r) {
+      var track = h('span', { class: 'ss-track' + (r ? ' rev' : '') }, []);
+      track.style.setProperty('--n', list.length);
+      for (var copy = 0; copy < 2; copy++) {
+        list.forEach(function (n) {
+          var el = h('span', { class: 'ss-item', text: n });
+          if (copy) el.setAttribute('aria-hidden', 'true');
+          track.appendChild(el);
+        });
+      }
+      box.appendChild(h('span', { class: 'ss-row' }, [ track ]));
+    });
+    box.hidden = false;
+  }
+
   function renderJourney() {
     var ol = $('#journey-list');
     if (!ol) return;
@@ -386,7 +429,44 @@
         onclick: function () { onPick(c.id); }
       }, [ c.label, h('span', { class: 'count', text: String(countFor(c.id)) }) ]));
     });
+    slideInd(container);
   }
+  // the highlight under the selected tab slides from the old tab to the new one
+  function slideInd(box) {
+    var prev = box.__ind;
+    var ind = h('span', { class: 'tab-ind', 'aria-hidden': 'true' });
+    box.insertBefore(ind, box.firstChild);
+    box.classList.add('has-ind');
+    function place(animate) {
+      var sel = box.querySelector('.tab[aria-selected="true"]');
+      if (!sel || !sel.offsetWidth) return;
+      var to = { x: sel.offsetLeft, w: sel.offsetWidth, y: sel.offsetTop, hgt: sel.offsetHeight };
+      ind.style.top = to.y + 'px'; ind.style.height = to.hgt + 'px';
+      if (animate && prev) {
+        ind.style.transition = 'none';
+        ind.style.width = prev.w + 'px';
+        ind.style.transform = 'translateX(' + prev.x + 'px)';
+        void ind.offsetWidth;
+        ind.style.transition = '';
+      }
+      ind.style.width = to.w + 'px';
+      ind.style.transform = 'translateX(' + to.x + 'px)';
+      box.__ind = to;
+    }
+    place(true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ind.parentNode === box) { prev = null; place(false); } });
+  }
+  window.addEventListener('resize', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs.has-ind'), function (box) {
+      var ind = box.querySelector('.tab-ind'), sel = box.querySelector('.tab[aria-selected="true"]');
+      if (!ind || !sel || !sel.offsetWidth) return;
+      ind.style.transition = 'none';
+      ind.style.top = sel.offsetTop + 'px'; ind.style.height = sel.offsetHeight + 'px';
+      ind.style.width = sel.offsetWidth + 'px'; ind.style.transform = 'translateX(' + sel.offsetLeft + 'px)';
+      box.__ind = { x: sel.offsetLeft, w: sel.offsetWidth };
+      void ind.offsetWidth; ind.style.transition = '';
+    });
+  });
   function tabKeys(container, listOrFn, getActive, prefix, onPick) {
     container.addEventListener('keydown', function (e) {
       var list = typeof listOrFn === 'function' ? listOrFn() : listOrFn;
@@ -486,6 +566,7 @@
   }
 
   tabKeys($('#project-tabs'), visCats, function () { return activeCat; }, 'tab-', setCategory);
+
 
   /* ---------- gallery: tabs, a moving carousel per category on "All", a tidy grid per category ---------- */
   var G = D.gallery || { categories: [], items: [] };
@@ -1308,7 +1389,9 @@
   /* ---------- start ---------- */
   renderContactStrip();
   renderExperience();
+  renderEducation();
   renderJourney();
+  renderSkillStrip();
   renderCerts('#achievement-list', D.achievements);
   renderCerts('#training-list', D.training);
   renderSkills();
