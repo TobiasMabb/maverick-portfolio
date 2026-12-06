@@ -77,17 +77,17 @@
   }
   $$('[data-icon]').forEach(function (n) { n.appendChild(icon(n.getAttribute('data-icon'))); });
 
-  /* ---------- theme (opens dark, remembers the choice) ---------- */
+  /* ---------- theme (opens light, remembers the choice; the first paint is set by a small script in index.html) ---------- */
   (function () {
     var btn = $('#theme');
     var bar = $('#theme-color');
     function paintBar(mode) { if (bar) bar.setAttribute('content', mode === 'light' ? '#f1f1f1' : '#050505'); }
-    try { if (localStorage.getItem('maverick-theme') === 'light') { root.setAttribute('data-theme', 'light'); paintBar('light'); } } catch (e) {}
+    paintBar(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
       paintBar(next);
-      try { localStorage.setItem('maverick-theme', next); } catch (e) {}
+      try { localStorage.setItem('maverick-theme-v2', next); } catch (e) {}
     });
   })();
 
@@ -179,8 +179,9 @@
     names.forEach(function (n, i) { rows[i % 2].push(n); });
     rows.forEach(function (list, r) {
       var track = h('span', { class: 'ss-track' + (r ? ' rev' : '') }, []);
-      track.style.setProperty('--n', list.length);
-      for (var copy = 0; copy < 2; copy++) {
+      // four copies, so the track is always longer than the screen and the loop never shows an end; --n doubles so the speed stays the same
+      track.style.setProperty('--n', list.length * 2);
+      for (var copy = 0; copy < 4; copy++) {
         list.forEach(function (n) {
           var el = h('span', { class: 'ss-item', text: n });
           if (copy) el.setAttribute('aria-hidden', 'true');
@@ -274,6 +275,8 @@
     lbNext.hidden = lbSet.length < 2;
   }
   function openLightbox(set, index) {
+    // gallery pictures open in the desktop viewer (js/gallery-viewer.js) when it is there
+    if (window.openGalleryViewer && window.openGalleryViewer(set, index || 0)) return;
     lbSet = set;
     lbIndex = index || 0;
     showLightboxImage();
@@ -593,7 +596,7 @@
   }
   function galSet(items) {
     return items.filter(function (it) { return has(it.src); }).map(function (it) {
-      return { src: it.src, caption: it.title + (has(it.caption) ? ' — ' + it.caption : '') };
+      return { src: it.src, caption: it.title + (has(it.caption) ? ' — ' + it.caption : ''), title: it.title, sub: it.caption || '' };
     });
   }
   function galTile(it, set, idx, copy) {
@@ -734,6 +737,13 @@
     if (!box || !grid) return;
     box.textContent = '';
     grid.textContent = '';
+    // on a desktop screen the gallery plays as one moving band (js/gallery-band.js)
+    // each category gets its own band; a single category tab shows just that one
+    var bandGroups = (activeGal === 'all' ? (G.categories || []) : [{ id: activeGal, label: galLabel(activeGal) }]).map(function (c) {
+      return { id: c.id, label: c.label, set: galSet(picturesFirst(galItems(c.id))) };
+    });
+    if (window.galleryBand && window.galleryBand.show(bandGroups)) { box.hidden = true; grid.hidden = true; return; }
+    if (window.galleryBand) window.galleryBand.hide();
     var list = galItems(activeGal);
     var all = activeGal === 'all';
     box.hidden = !all;
@@ -752,12 +762,12 @@
   function setGallery(id) {
     activeGal = id;
     renderGalleryTabs();
-    renderGalleryTabs();
-  renderGallery();
+    renderGallery();
     var n = galItems(id).length;
     $('#gallery-status').textContent = 'Showing ' + n + ' ' + (id === 'all' ? '' : galLabel(id).toLowerCase() + ' ') + (n === 1 ? 'piece' : 'pieces');
   }
   tabKeys($('#gallery-tabs'), visGal, function () { return activeGal; }, 'gtab-', setGallery);
+  if (window.galleryBand) window.galleryBand.mq.addEventListener('change', function () { renderGallery(); });
 
   /* ---------- project details dialog ---------- */
   var pd = $('#project-dialog');
@@ -1191,10 +1201,10 @@
       var out = [];
       [
         ['hero', 'Home', 'Top of the page'], ['about', 'About', 'Summary, work experience, education and journey'],
-        ['projects', 'Projects', 'Selected work'], ['achievements', 'Achievements', 'Awards, certificates and training'],
+        ['projects', 'Projects', 'Selected work'], (D.designs || []).length ? ['designs', '3D Designs', 'Product mockups you can spin and zoom'] : null, ['achievements', 'Achievements', 'Awards, certificates and training'],
         ['skills', 'Skills', 'Tools and languages'], ['gallery', 'Gallery', 'Graphic design and photography'],
         ['socials', 'Socials', 'Contact and links']
-      ].forEach(function (s) {
+      ].filter(Boolean).forEach(function (s) {
         out.push({ kind: 'Section', title: s[1], sub: s[2], keys: '', act: function () { goSection(s[0]); } });
       });
       (D.projects || []).forEach(function (p) {
@@ -1203,6 +1213,9 @@
           keys: [p.tag, p.summary, (p.stack || []).join(' ')].join(' '),
           act: function () { location.hash = 'project-' + p.id; }
         });
+      });
+      (D.designs || []).forEach(function (d) {
+        out.push({ kind: '3D design', title: d.title, sub: d.kind || '', keys: [d.story, d.tools, d.material].join(' '), act: function () { if (window.openDesign) window.openDesign(d.id); } });
       });
       (D.experience || []).forEach(function (j, i) {
         out.push({
@@ -1318,7 +1331,7 @@
     var links = {};
     $$('.nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
     links.hero = links.top;
-    var ids = ['hero', 'about', 'projects', 'achievements', 'skills', 'gallery', 'socials'];
+    var ids = ['hero', 'about', 'projects', 'designs', 'achievements', 'skills', 'gallery', 'socials'];
 
     var bubble = h('span', { class: 'nav-bubble', 'aria-hidden': 'true' });
     nav.insertBefore(bubble, nav.firstChild);
@@ -1352,7 +1365,7 @@
       var probe = window.innerHeight * 0.38, found = 'hero';
       ids.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= probe) found = id;
+        if (el && !el.hidden && el.getBoundingClientRect().top <= probe) found = id;
       });
       var doc = document.documentElement;
       if (window.innerHeight + window.pageYOffset >= doc.scrollHeight - 4) found = 'socials';
@@ -1397,6 +1410,7 @@
   renderSkills();
   renderTabs();
   renderGrid();
+  renderGalleryTabs();
   renderGallery();
   renderSocials();
   var topUI = buildTopbar();

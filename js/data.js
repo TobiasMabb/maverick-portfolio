@@ -278,7 +278,21 @@ window.PORTFOLIO = {
     { id: 'facebook',  label: 'Facebook',  icon: 'facebook',  value: '', href: '' },
     { id: 'instagram', label: 'Instagram', icon: 'instagram', value: '', href: '' },
     { id: 'location',  label: 'Location',  icon: 'pin',       value: 'Puerto Princesa, Palawan', href: '', info: true }
-  ]
+  ],
+
+  /* 3D designs. You normally add these in the admin page (3D designs tab), not here.
+     Each one: { id, title, kind, story, tools, size, material, related, cover, frames: ['pic1.webp', 'pic2.webp', ...] }
+     While this list is empty and the database has none, the 3D Designs section stays hidden. */
+  designs: [],
+
+  /* Small captioned photos shown at the top of the About section (desktop). Leave empty to hide them.
+     Up to 3. Example:
+     fragments: [
+       { src: 'images/fragments/one.jpg',   caption: 'PALAWAN, 2025' },
+       { src: 'images/fragments/two.jpg',   caption: 'CAMPUS, 2025' },
+       { src: 'images/fragments/three.jpg', caption: 'PRINT BED, 2026' }
+     ] */
+  fragments: []
 };
 
 /* The written project details and achievement stories above are also kept here, so the site can show them

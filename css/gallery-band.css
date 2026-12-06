@@ -1,0 +1,51 @@
+/* Gallery band (desktop). Delete this file and its link in index.html to remove it. */
+.gb {
+  --gb-type: rgba(0, 0, 0, .07); --gb-shadow: 0 24px 60px rgba(0, 0, 0, .2);
+  position: relative; margin-top: 28px; outline: none;
+}
+:root:not([data-theme="light"]) .gb { --gb-type: rgba(255, 255, 255, .085); --gb-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
+.gb[hidden] { display: none; }
+.gb.in .gb-rail { animation: gb-in .6s var(--ease); }
+@keyframes gb-in { from { opacity: 0; } }
+.gb:focus-visible .gb-stage { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 12px; }
+
+.gb-stage {
+  position: relative; height: clamp(420px, 60vh, 540px); overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.gb-type { position: absolute; inset: -14% -10%; display: flex; flex-direction: column; justify-content: center; pointer-events: none; transform: rotate(-6deg); }
+.gb-row { white-space: nowrap; text-transform: uppercase; font: 900 clamp(140px, 16vw, 250px)/.86 "Arial Black", "Inter", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.04em; color: var(--gb-type); }
+.gb-run { display: inline-block; will-change: transform; animation: gb-run 90s linear infinite; }
+.gb-row:nth-child(even) .gb-run { animation-direction: reverse; animation-duration: 110s; }
+.gb-row:nth-child(3) .gb-run { animation-duration: 75s; animation-delay: -20s; }
+.gb-row:nth-child(2) .gb-run { animation-delay: -35s; }
+.gb-row:nth-child(4) .gb-run { animation-delay: -60s; }
+.gb.paused .gb-run { animation-play-state: paused; }
+@keyframes gb-run { to { transform: translateX(-50%); } }
+
+.gb-rail { position: absolute; inset: 0; z-index: 2; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.gb-rail:active { cursor: grabbing; }
+.gb-it {
+  position: absolute; left: 50%; top: 50%; border-radius: 20px; overflow: hidden; background: var(--panel);
+  box-shadow: var(--gb-shadow); will-change: transform, opacity; pointer-events: none;
+}
+.gb-it img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+
+.gb-cap { text-align: center; margin-top: 6px; pointer-events: none; }
+.gb-cap b { display: block; font-size: 20px; letter-spacing: -.02em; }
+.gb-cap small { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gb-ctl { display: flex; justify-content: center; margin-top: 14px; }
+.gb-play {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--fg);
+  background: var(--pill-bg); box-shadow: var(--pill-shadow); transition: transform .12s, background .2s;
+}
+.gb-play:hover { background: var(--glass-hi); }
+.gb-play:active { transform: scale(.93); }
+.gb-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.gb-ico { display: grid; place-items: center; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .gb-run { animation: none; } .gb.in .gb-rail { animation: none; } }
+
+/* when there are several categories, each band has its own heading and they stack */
+.gb-wrap + .gb-wrap { margin-top: 56px; }
+.gb-wrap > .g-head { margin-top: 28px; }
+.gb-wrap > .g-head + .gb { margin-top: 12px; }
