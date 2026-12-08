@@ -165,6 +165,13 @@
     canvas.remove();
   });
 
+  // stop drawing completely while the tab is hidden, and start again when it comes back
+  document.addEventListener('visibilitychange', function () {
+    if (reduce || !canvas.isConnected) return;
+    cancelAnimationFrame(raf);
+    if (!document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+  });
+
   resize();
   if (reduce) draw(performance.now());
   else raf = requestAnimationFrame(frame);

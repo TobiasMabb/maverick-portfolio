@@ -24,6 +24,7 @@
   img.className = 'portrait-img';
   img.alt = 'Portrait of Maverick Miguel A. Torres';
   img.decoding = 'async';
+  img.fetchPriority = 'high'; // the portrait is the biggest picture on the first screen
   img.style.objectPosition = '50% ' + (typeof p.pos === 'number' ? p.pos : 30) + '%';
   img.onload = function () {
     orb.appendChild(img);

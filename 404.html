@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Maverick Torres</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#161615">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root { --bg: #161615; --fg: #f3f3f1; --muted: #a2a29c; --card: #1f1f1e; --acc: #7d93ff; --acc-ink: #10131f; }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { width: min(100%, 640px); padding: clamp(28px, 6vw, 56px); border-radius: 32px; background: var(--card); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+    .code { font-size: clamp(88px, 22vw, 168px); line-height: .9; font-weight: 800; letter-spacing: -.06em; }
+    h1 { margin-top: 18px; font-size: clamp(26px, 5vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
+    p { margin-top: 12px; max-width: 44ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    a { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; transition: transform .16s ease-out; }
+    a:active { transform: scale(.97); }
+    .go { background: var(--acc); color: var(--acc-ink); }
+    .alt { color: var(--fg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+    a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>This page doesn't exist</h1>
+    <p>The link may be old or mistyped. You can go back to the home page or jump straight to my projects.</p>
+    <div class="row">
+      <a class="go" href="/">Back to home</a>
+      <a class="alt" href="/#projects">See my projects</a>
+    </div>
+  </main>
+</body>
+</html>

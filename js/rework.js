@@ -26,6 +26,7 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function has(s) { return typeof s === 'string' && s.trim() !== ''; }
   function P() { return window.PORTFOLIO || {}; }
+  var quiet = false; // after a click-swap, hover previews wait for a real mouse move
 
   /* ---------- counters next to the menu links ---------- */
   function counters() {
@@ -40,11 +41,12 @@
       if (!a) return;
       var old = $('.rw-n', a);
       if (old) old.remove();
-      if (map[href] > 0) a.insertBefore(el('sup', 'rw-n', String(map[href])), a.querySelector('svg'));
+      // the little count next to each menu link is switched off; to bring it back, remove the next line's comment marks
+      // if (map[href] > 0) a.insertBefore(el('sup', 'rw-n', String(map[href])), a.querySelector('svg'));
     });
   }
 
-  /* ---------- projects: Cards / Index ---------- */
+  /* ---------- projects: Feature / Index ---------- */
   function projectByTitle(t) {
     var all = P().projects || [];
     for (var i = 0; i < all.length; i++) if (all[i].title === t) return all[i];
@@ -67,9 +69,9 @@
     bar.appendChild(tabs);
     var view = el('div', 'rw-view');
     view.setAttribute('role', 'group'); view.setAttribute('aria-label', 'How to show the projects');
-    var bIdx = el('button', null, 'Index'), bCards = el('button', null, 'Cards');
+    var bIdx = el('button', null, 'Index'), bCards = el('button', null, 'Feature');
     bIdx.type = bCards.type = 'button';
-    view.appendChild(bIdx); view.appendChild(bCards);
+    view.appendChild(bCards); view.appendChild(bIdx);
     bar.appendChild(view);
 
     function setView(v) {
@@ -80,7 +82,7 @@
     }
     bIdx.addEventListener('click', function () { setView('index'); });
     bCards.addEventListener('click', function () { setView('cards'); });
-    setView(store('maverick-view') === 'cards' ? 'cards' : 'index');
+    setView(store('maverick-view') === 'index' ? 'index' : 'cards');
 
     // the index: a list on the left, a preview on the right
     var idx = el('div', 'rw-idx');
@@ -205,6 +207,150 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) { visible = false; c.classList.remove('on'); } });
   }
 
+  /* ---------- project story: Problem, Approach (the summary), Result ---------- */
+  function storyOf(card) {
+    var pr = $('.cb-problem p', card), sm = $('.card-sum', card), ou = $('.cb-outcome p', card);
+    var steps = [['prob', 'Problem', pr && pr.textContent.trim()], ['appr', 'Approach', sm && sm.textContent.trim()], ['res', 'Result', ou && ou.textContent.trim()]]
+      .filter(function (x) { return x[2]; });
+    if (!(pr && pr.textContent.trim()) && !(ou && ou.textContent.trim())) return null;
+    var box = el('div', 'rw-story');
+    steps.forEach(function (x) {
+      var st = el('div', 'rw-step s-' + x[0]);
+      st.appendChild(el('i')); st.appendChild(el('b', null, x[1])); st.appendChild(el('p', null, x[2]));
+      box.appendChild(st);
+    });
+    return box;
+  }
+  function featureStory() {
+    var grid = $('#project-grid');
+    if (!grid) return;
+    function build() {
+      $$('#project-grid > li:not(:first-child) .rw-story').forEach(function (n) { n.remove(); });
+      $$('#project-grid > li:not(:first-child) > .card.has-story').forEach(function (n) { n.classList.remove('has-story'); });
+      var f = grid.firstElementChild, card = f && $('.card', f);
+      if (!card || $('.rw-story', card)) return;
+      var st = storyOf(card); if (!st) { card.classList.remove('has-story'); return; }
+      card.appendChild(st); card.classList.add('has-story');
+    }
+    build();
+    new MutationObserver(function () { requestAnimationFrame(build); }).observe(grid, { childList: true });
+  }
+
+  /* ---------- Feature view: hover a small card and the big card shows that project ---------- */
+  function featurePreview() {
+    var grid = $('#project-grid');
+    if (!grid) return;
+    var cur = null, wait = 0, HOVER_DELAY = 400; // milliseconds the pointer must rest on a small card before the big one changes
+    function featured() { return grid.firstElementChild; }
+    // the preview fades out instead of vanishing
+    function restore() {
+      var f = featured();
+      $$('.rw-fx', f || grid).forEach(function (fx) {
+        if (fx.classList.contains('rw-out')) return;
+        fx.classList.add('rw-out');
+        setTimeout(function () { fx.remove(); }, 260);
+      });
+      cur = null;
+    }
+    function show(li) {
+      if (document.documentElement.getAttribute('data-view') !== 'cards') return;
+      var f = featured(); if (!f || li === f || li === cur) return;
+      var fcard = $('.card', f), src = $('.card', li); if (!fcard || !src) return;
+      cur = li;
+      var before = $$('.rw-fx', fcard);
+      var fx = el('div', 'rw-fx');
+      ['.card-cover', '.card-top', '.card-title', '.card-sum', '.chips', '.card-cta'].forEach(function (sel) {
+        var n = $(sel, src); if (!n) return;
+        var c = n.cloneNode(true);
+        var btn = $('button', c);
+        if (btn) { var t = el('span', null, btn.textContent); btn.replaceWith(t); }
+        c.removeAttribute('aria-hidden');
+        fx.appendChild(c);
+      });
+      var st = storyOf(src); if (st) { fx.appendChild(st); fx.classList.add('has-story'); }
+      fx.addEventListener('click', function () { var b = $('.card-open', src); if (b) b.click(); });
+      fcard.appendChild(fx); // the new preview fades in on top of the old one, then the old one is removed
+      setTimeout(function () { before.forEach(function (o) { o.remove(); }); }, 320);
+    }
+    function liOf(e) { return e.target.closest && e.target.closest('#project-grid > li'); }
+    grid.addEventListener('mousemove', function () { quiet = false; });
+    grid.addEventListener('mouseover', function (e) {
+      if (quiet) return;
+      var li = liOf(e); if (!li) return;
+      clearTimeout(wait);
+      if (li === featured()) restore();
+      else if (li !== cur) wait = setTimeout(function () { if (!quiet) show(li); }, HOVER_DELAY);
+    });
+    grid.addEventListener('focusin', function (e) { var li = liOf(e); if (li && li !== featured()) show(li); });
+    grid.addEventListener('mouseleave', function () { clearTimeout(wait); restore(); });
+    grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) restore(); });
+    new MutationObserver(function () { cur = null; }).observe(grid, { childList: true });
+  }
+
+  /* ---------- Feature view: a row of screenshot thumbnails on the big picture ---------- */
+  function featureStrip() {
+    var grid = $('#project-grid');
+    if (!grid) return;
+    function build() {
+      var f = grid.firstElementChild; if (!f) return;
+      $$('#project-grid > li:not(:first-child) .rw-strip, #project-grid > li:not(:first-child) .rw-count, #project-grid > li:not(:first-child) .rw-shade').forEach(function (n) { n.remove(); });
+      var cover = $('.card-cover', f), im = cover && $('img', cover);
+      if (!im || $('.rw-strip', cover)) return;
+      var t = $('.card-open', f), p = t && projectByTitle(t.textContent.trim());
+      var shots = ((p && p.screenshots) || []).filter(function (x) { return x && has(x.src); }).slice(0, 5);
+      if (shots.length < 2) return;
+      var strip = el('div', 'rw-strip'), count = el('span', 'rw-count');
+      var btns = shots.map(function (x, i) {
+        var b = el('button', i === 0 ? 'on' : ''); b.type = 'button';
+        b.setAttribute('aria-label', 'Show screenshot ' + (i + 1) + ' of ' + shots.length);
+        var m = el('img'); m.src = x.src; m.alt = ''; m.loading = 'lazy'; b.appendChild(m);
+        function pick() {
+          im.src = x.src;
+          btns.forEach(function (o, j) { o.classList.toggle('on', j === i); });
+          count.textContent = (i + 1) + ' / ' + shots.length + ' screenshots';
+        }
+        b.addEventListener('mouseenter', pick); b.addEventListener('focus', pick); b.addEventListener('click', pick);
+        strip.appendChild(b); return b;
+      });
+      count.textContent = '1 / ' + shots.length + ' screenshots';
+      cover.appendChild(el('span', 'rw-shade'));
+      cover.appendChild(strip); cover.appendChild(count);
+    }
+    build();
+    new MutationObserver(function () { requestAnimationFrame(build); }).observe(grid, { childList: true });
+  }
+
+  /* ---------- Feature view: click a small card to make it the big one ---------- */
+  function featureSwap() {
+    var grid = $('#project-grid');
+    if (!grid) return;
+    var chosen = '', busy = false;
+    function titleOf(li) { var b = $('.card-open', li); return b ? b.textContent.trim() : ''; }
+    function swap(li) {
+      var f = grid.firstElementChild; if (!f || li === f) return;
+      busy = true; quiet = true;
+      $$('.rw-fx', grid).forEach(function (n) { n.remove(); });
+      var next = li.nextSibling;
+      grid.insertBefore(li, f);
+      grid.insertBefore(f, next);
+      li.classList.remove('rw-swap'); void li.offsetWidth; li.classList.add('rw-swap');
+      requestAnimationFrame(function () { busy = false; });
+    }
+    grid.addEventListener('click', function (e) {
+      if (document.documentElement.getAttribute('data-view') !== 'cards') return;
+      var li = e.target.closest && e.target.closest('#project-grid > li');
+      if (!li || li === grid.firstElementChild) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      chosen = titleOf(li); swap(li);
+      var b = $('.card-open', li); if (b) b.focus({ preventScroll: true });
+    }, true);
+    new MutationObserver(function () {
+      if (busy || !chosen) return;
+      var hit = $$('#project-grid > li').filter(function (x) { return titleOf(x) === chosen; })[0];
+      if (hit && hit !== grid.firstElementChild) swap(hit);
+    }).observe(grid, { childList: true });
+  }
+
   /* ---------- start once the page content has been drawn ---------- */
   function init() {
     if (!DESKTOP.matches) {
@@ -214,7 +360,7 @@
     }
     if (init.done) return;
     init.done = true;
-    counters(); projectsIndex(); modeSwitch(); fragments(); cursor();
+    counters(); projectsIndex(); featurePreview(); featureStrip(); featureStory(); featureSwap(); modeSwitch(); fragments(); cursor();
     // the 3D Designs link and the data can arrive a little later
     setTimeout(counters, 1500); setTimeout(counters, 4000);
   }

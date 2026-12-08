@@ -9,7 +9,7 @@
    ===================================================================== */
 
 /* extra pieces that exist only for the rework stay hidden on phones and when the layer is removed */
-.rw-mark, .rw-status, .rw-hl, .rw-statement, .rw-big, .rw-mode, .rw-contact-hl, .rw-idx, .rw-view, .rw-frags, .rw-vf, .rw-n, .rw-plate, .rw-chip { display: none; }
+.rw-mark, .rw-status, .rw-hl, .rw-statement, .rw-big, .rw-mode, .rw-contact-hl, .rw-idx, .rw-view, .rw-frags, .rw-vf, .rw-n, .rw-plate, .rw-chip, .rw-story { display: none; }
 
 @media (min-width: 861px) {
 
@@ -18,7 +18,6 @@ html.rw {
   --rw-ch: #181817;
   --rw-ch-ink: #ecece8;
   --rw-ch-mut: #a2a29c;
-  --rw-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --rw-stage: #d9d9d5;
   --mo-ease: cubic-bezier(.65, .05, 0, 1);   /* one curve for every reveal and wipe */
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -501,4 +500,113 @@ html.rw .rw-big {
   font-size: calc((100vw - 40px) / 4.9); line-height: .8; font-weight: 800; letter-spacing: -.07em; text-transform: uppercase;
   color: color-mix(in srgb, var(--fg) 9%, transparent);
 }
+}
+
+/* =====================================================================
+   SELECTED WORK (desktop): one featured project, the others stacked beside it.
+   The "Feature" button shows this; "Index" shows the list with a preview.
+   To go back to the plain cards, delete everything from this comment to the end of the file.
+   ===================================================================== */
+@media (min-width: 861px) {
+html.rw[data-view="cards"] #project-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 24px; align-items: stretch; }
+html.rw[data-view="cards"] #project-grid > li { grid-column: 9 / 13; grid-row: auto; display: flex; min-width: 0; }
+html.rw[data-view="cards"] #project-grid > li > .card { flex: 1; width: 100%; }
+html.rw[data-view="cards"] #project-grid > li:first-child { grid-column: 1 / 9; grid-row: 1 / span 3; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(1) { grid-column: 1 / -1; grid-row: auto; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(2) { grid-row: 1 / span 1; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(3) { grid-row: 1 / span 2; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(5) { grid-row: 1 / span 4; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(6) { grid-row: 1 / span 5; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(7) { grid-row: 1 / span 6; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(n+8) { grid-column: 1 / -1; grid-row: auto; }
+html.rw[data-view="cards"] #project-grid > li:first-child:nth-last-child(n+8) ~ li { grid-column: span 6; }
+
+/* the featured project */
+html.rw[data-view="cards"] #project-grid > li:first-child > .card { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 14px; border-radius: 32px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-top { justify-content: flex-start; align-self: flex-start; width: auto; margin: 0 14px; gap: 12px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-cover { margin: 0 0 22px; aspect-ratio: auto; height: clamp(340px, 33vw, 500px); border-radius: 20px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-top,
+html.rw[data-view="cards"] #project-grid > li:first-child .card-title,
+html.rw[data-view="cards"] #project-grid > li:first-child .card-sum,
+html.rw[data-view="cards"] #project-grid > li:first-child .chips { margin-inline: 14px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-title { margin-block: 12px; font-size: clamp(30px, 2.9vw, 40px); line-height: 1.02; font-weight: 700; letter-spacing: -.045em; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-sum { max-width: 56ch; margin-bottom: 16px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .case-box { display: none; }
+html.rw[data-view="cards"] #project-grid > li:first-child .card-cta {
+  margin: 18px 14px 14px; padding: 0 20px; height: 46px; align-self: flex-start; border-radius: 12px;
+  background: var(--rw-acc); color: var(--rw-acc-ink); font-size: 14px; font-weight: 600;
+}
+
+/* the others: a small cover, the title and a few tags */
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) > .card {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 16px; row-gap: 8px; align-content: stretch; text-align: left;
+  padding: 14px; border-radius: 24px;
+}
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .card-cover { grid-column: 1; grid-row: 1 / 4; margin: 0; aspect-ratio: auto; height: 100%; min-height: 112px; border-radius: 14px; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .card-top { grid-column: 2; grid-row: 1; justify-content: flex-start; gap: 10px; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .card-title { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.03em; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .chips { grid-column: 2; grid-row: 3; margin: 0; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .chips li:nth-child(n+4) { display: none; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .card-sum,
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .case-box,
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) .card-cta { display: none; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) > .card:not(.has-cover) { grid-template-columns: minmax(0, 1fr); }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) > .card:not(.has-cover) > * { grid-column: 1; }
+
+/* hover preview: the big card shows whichever small card you point at */
+html.rw[data-view="cards"] #project-grid > li:first-child > .card { position: relative; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-fx {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 14px; border-radius: 32px;
+  background: #181817; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; animation: rwfx .3s ease-out; transition: opacity .24s ease-out;
+}
+@keyframes rwfx { from { opacity: 0; } to { opacity: 1; } }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-fx.rw-out { opacity: 0; animation: none; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html.rw[data-view="cards"] #project-grid > li:first-child .rw-fx { animation: none; } }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) > .card { transition: box-shadow .2s ease; }
+html.rw[data-view="cards"] #project-grid > li:not(:first-child) > .card:hover { box-shadow: inset 0 0 0 1.5px var(--rw-acc); }
+
+/* screenshot strip on the featured picture */
+html.rw[data-view="cards"] #project-grid > li:first-child .card-cover { position: relative; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(16,16,15,.72), transparent 42%); }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-strip { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 1; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-strip button {
+  width: 44px; height: 36px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: pointer; background: #2a2a28;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.4); transition: width .2s ease, box-shadow .2s ease;
+}
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-strip button.on { width: 56px; box-shadow: 0 0 0 2px #fff; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-strip button:focus-visible { outline: 2px solid var(--rw-acc); outline-offset: 3px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-count {
+  position: absolute; right: 16px; bottom: 22px; z-index: 1; padding: 6px 12px; border-radius: 10px; font: 600 12px/1 var(--font-ui, inherit);
+  color: #f3f3f1; background: rgba(20,20,19,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+
+/* the project that was just clicked fades in as the big one */
+html.rw[data-view="cards"] #project-grid > li.rw-swap { animation: rwswap .3s ease-out; }
+@keyframes rwswap { from { opacity: .7; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.rw[data-view="cards"] #project-grid > li.rw-swap { animation: none; } }
+
+/* project story: the featured card tells Problem, Approach, Result beside the picture */
+html.rw[data-view="cards"] #project-grid > li:first-child .card.has-story, html.rw[data-view="cards"] #project-grid > li:first-child .rw-fx.has-story {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 28px; align-items: start;
+  grid-template-areas: "top top" "title title" "cover story" "chips chips" "cta cta"; padding: 14px;
+}
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-top { grid-area: top; margin: 8px 14px 0; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-title { grid-area: title; margin: 12px 14px 22px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-cover { grid-area: cover; margin: 0; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-sum { display: none; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .chips { grid-area: chips; margin: 20px 14px 0; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-cta { grid-area: cta; margin: 14px 14px 14px; justify-self: start; }
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .rw-story { grid-area: story; display: block; padding: 4px 14px 0 0; min-width: 0; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step { position: relative; padding: 0 0 22px 26px; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step:last-child { padding-bottom: 0; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step i { position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #7d93ff; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step.s-prob i { background: #ff6b5e; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step.s-res i { background: #30d158; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 22px; bottom: 6px; width: 2px; background: rgba(255,255,255,.14); }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step b { display: block; margin-bottom: 6px; font: 600 12px/1.2 var(--font-ui, inherit); letter-spacing: .02em; color: #f3f3f1; }
+html.rw[data-view="cards"] #project-grid > li:first-child .rw-step p { margin: 0; font-size: 14px; line-height: 1.55; color: #a2a29c; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* steady size: the featured title always reserves two lines, so the card never jumps between projects */
+html.rw[data-view="cards"] #project-grid > li:first-child .has-story .card-title { min-height: 2.04em; }
 }

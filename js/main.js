@@ -135,8 +135,7 @@
       box.appendChild(h('li', null, [
         h('a', {
           class: 'contact', href: s.href,
-          target: external ? '_blank' : null, rel: external ? 'noopener' : null,
-          'aria-label': s.label + ': ' + s.value
+          target: external ? '_blank' : null, rel: external ? 'noopener' : null
         }, [
           icon(s.icon),
           h('span', { class: 'c-text' }, [
@@ -190,6 +189,7 @@
       }
       box.appendChild(h('span', { class: 'ss-row' }, [ track ]));
     });
+    box.removeAttribute('aria-label'); // the visible skill names are the link's name
     box.hidden = false;
   }
 
@@ -1092,7 +1092,7 @@
         main = h('a', {
           class: 'soc-main', href: s.href,
           target: external ? '_blank' : null, rel: external ? 'noopener' : null,
-          'aria-label': s.label + ': ' + s.value
+          'aria-label': s.label + ' ' + s.value
         }, head.concat([ icon(external ? 'external' : 'arrow') ]));
       } else {
         main = h('div', { class: 'soc-main' + (live ? '' : ' is-pending') }, head);
